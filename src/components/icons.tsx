@@ -2,7 +2,7 @@ import type { SVGProps } from "react";
 
 const base = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
-export type IconName = "today" | "calendar" | "bookings" | "clients" | "bridal" | "finances" | "assistant" | "settings" | "more" | "arrow" | "external" | "check" | "alert" | "travel" | "clock";
+export type IconName = "today" | "calendar" | "bookings" | "clients" | "bridal" | "finances" | "assistant" | "settings" | "more" | "arrow" | "external" | "check" | "alert" | "travel" | "clock" | "moon" | "sun";
 
 export function Icon({ name, ...props }: { name: IconName } & SVGProps<SVGSVGElement>) {
   return (
@@ -22,6 +22,8 @@ export function Icon({ name, ...props }: { name: IconName } & SVGProps<SVGSVGEle
       {name === "alert" && (<><path d="M12 3l9.5 17h-19z" /><path d="M12 10v4M12 17h.01" /></>)}
       {name === "travel" && (<><path d="M5 17h14l-1.5-6.5A2 2 0 0 0 15.6 9H8.4a2 2 0 0 0-1.9 1.5z" /><circle cx="7.5" cy="17.5" r="1.5" /><circle cx="16.5" cy="17.5" r="1.5" /></>)}
       {name === "clock" && (<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>)}
+      {name === "moon" && <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />}
+      {name === "sun" && (<><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" /></>)}
     </svg>
   );
 }

@@ -106,7 +106,7 @@ export async function buildGroundingContext(db: Db, now: Date = new Date()): Pro
 
 export async function draftReply(
   db: Db,
-  input: { inquiry: string; language: "auto" | ReplyLanguage },
+  input: { inquiry: string; language: "auto" | ReplyLanguage; noteLanguage?: ReplyLanguage },
   now: Date = new Date(),
 ): Promise<{ id: string; draft: ReplyDraft }> {
   const inquiry = input.inquiry.trim();
@@ -114,7 +114,7 @@ export async function draftReply(
   if (inquiry.length > 2000) throw new DomainError("VALIDATION", "The message is too long (2,000 characters max).");
   const provider = getReplyProvider();
   const context = await buildGroundingContext(db, now);
-  const draft = await provider.generate(inquiry, input.language, context);
+  const draft = await provider.generate(inquiry, input.language, context, { noteLanguage: input.noteLanguage });
   const saved = await db.communicationDraft.create({
     data: {
       inquiry,

@@ -103,7 +103,7 @@ Browser: Chromium 1243 (Playwright 1.63.0) at 1440 × 900, 390 × 844 and 375 ×
 
 ## 10. Documentation
 
-`README.md` · `AGENTS.md` · `docs/PEL_STATE.md` · `docs/PRODUCT_SPEC.md` · `docs/DESIGN_SPEC.md` · `docs/DEMO_GUIDE.md` · `docs/QA_REPORT.md` · `docs/CLAUDE_HANDOVER.md` · `docs/screenshots/`
+`README.md` · `AGENTS.md` · `docs/PEL_STATE.md` · `docs/PRODUCT_SPEC.md` · `docs/DESIGN_SPEC.md` · `docs/DEMO_GUIDE.md` · `docs/QA_REPORT.md` · `docs/CLAUDE_HANDOVER.md` · `docs/screenshots/` · `docs/brochure/README.md`
 
 ## 11. Recommended next action
 
@@ -115,3 +115,11 @@ Browser: Chromium 1243 (Playwright 1.63.0) at 1440 × 900, 390 × 844 and 375 ×
 ## 12. Demo readiness
 
 **Ready for independent review.** All feature IDs are implemented (AI-01 simulated by design), all thirteen acceptance checks pass with automated evidence, and the documented setup works from a clean clone. Outstanding items are review activities and prospect confirmations; none block the demo.
+
+## 13. Follow-up after the handover (29 November 2026)
+
+- **Branches.** `main` was created from `3b3ce1b` at Oudo's request. Deleting `ccr-4febb8cd-5v0sx1` was refused by the session's Git proxy (HTTP 403); delete it on GitHub once the follow-up PR is merged.
+- **Night mode (new).** Token-based theme for the whole app: moon/sun switch in every header, device preference when no choice is stored, the `theme` cookie read on the server (no flash), contrast re-measured (`docs/DESIGN_SPEC.md` §2, decision D18).
+- **Fixes found while capturing the brochure** (QA report §7): the timing-strip "Ready by" label pushed phone layouts 16 px past the screen, and the e2e overflow check could not see it under mobile emulation (both fixed); the assistant's notes were English-only in the Arabic workspace (now follow the interface language, D19); English notes were reordered inside Arabic pages (typed text now isolated, D20).
+- **Client brochure.** `npm run brochure:capture` + `npm run brochure:build` produce a 10-page bilingual A4 PDF from the running app (Roboto/Cairo, both embedded). Portfolio photos, screenshots and the PDF stay out of git (`docs/brochure/README.md`, D21). The PDF was delivered to Oudo directly.
+- **Verification:** lint 0 · typecheck clean · Vitest 73/73 · build OK · Playwright 19/19 · `npm audit` unchanged.

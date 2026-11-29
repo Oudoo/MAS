@@ -105,9 +105,11 @@ const MONTHS: Array<{ month: number; words: string[] }> = [
 
 export interface DateReading {
   dateKey?: string;
+  /** The words of the (normalised) message the date was read from. */
   matched?: string;
   ambiguous?: "WEEK_ONLY" | "NUMERIC_ORDER";
-  note?: string;
+  /** How the date was read, explained to the owner in the interface language. */
+  reading?: "DAY_MONTH" | "NEXT_WEEKDAY";
 }
 
 function nextOccurrenceKey(todayKey: string, month: number, day: number): string | undefined {
@@ -122,11 +124,12 @@ function nextOccurrenceKey(todayKey: string, month: number, day: number): string
 export function extractDate(text: string, todayKey: string): DateReading {
   const n = normalizeText(text);
 
-  if (/day after tomorrow|بعد بكره|بعد غدا/.test(n)) {
-    return { dateKey: addDaysToKey(todayKey, 2), matched: "day after tomorrow" };
-  }
-  if (/\btomorrow\b|بكره|غدا/.test(n)) return { dateKey: addDaysToKey(todayKey, 1), matched: "tomorrow" };
-  if (/\btoday\b|\btonight\b|النهارده|اليوم/.test(n)) return { dateKey: todayKey, matched: "today" };
+  const afterTomorrow = /day after tomorrow|بعد بكره|بعد غدا/.exec(n);
+  if (afterTomorrow) return { dateKey: addDaysToKey(todayKey, 2), matched: afterTomorrow[0] };
+  const tomorrow = /\btomorrow\b|بكره|غدا/.exec(n);
+  if (tomorrow) return { dateKey: addDaysToKey(todayKey, 1), matched: tomorrow[0] };
+  const today = /\btoday\b|\btonight\b|النهارده|اليوم/.exec(n);
+  if (today) return { dateKey: todayKey, matched: today[0] };
 
   for (const m of MONTHS) {
     for (const w of m.words) {
@@ -152,7 +155,7 @@ export function extractDate(text: string, todayKey: string): DateReading {
           dateKey: key,
           matched: numeric[0],
           ambiguous: day <= 12 ? "NUMERIC_ORDER" : undefined,
-          note: "Read as day/month (Egyptian format)",
+          reading: "DAY_MONTH",
         };
       }
     }
@@ -164,11 +167,11 @@ export function extractDate(text: string, todayKey: string): DateReading {
       const todayWd = weekdayOfKey(todayKey);
       let delta = (wd.day - todayWd + 7) % 7;
       if (delta === 0) delta = 7;
-      const isNext = /\bnext\b|الجاي|الجايه|القادم/.test(n);
+      const next = /\bnext\b|الجايه|الجاي|القادم/.exec(n)?.[0];
       return {
         dateKey: addDaysToKey(todayKey, delta),
-        matched: `${isNext ? "next " : ""}${word}`,
-        note: isNext ? "“Next” read as the first upcoming one — confirm with the client" : undefined,
+        matched: !next ? word : /^[a-z]/.test(next) ? `${next} ${word}` : `${word} ${next}`,
+        reading: next ? "NEXT_WEEKDAY" : undefined,
       };
     }
   }
@@ -189,7 +192,8 @@ function toNumber(token: string): number | undefined {
   return NUMBER_WORDS[token];
 }
 
-export function extractPartySize(text: string): { size?: number; note?: string } {
+/** `guests` is set when the size was counted from guests plus the bride. */
+export function extractPartySize(text: string): { size?: number; guests?: number } {
   const n = normalizeText(text);
   const totalPatterns = [
     /(?:we are|we're|there are|احنا|إحنا|هنكون)\s+(\S+)/,
@@ -208,7 +212,7 @@ export function extractPartySize(text: string): { size?: number; note?: string }
     const m = p.exec(n);
     const value = m?.[1] ? toNumber(m[1]) : undefined;
     if (value && value > 0 && value <= 30) {
-      return { size: value + 1, note: `Counted ${value} guests plus the bride` };
+      return { size: value + 1, guests: value };
     }
   }
   return {};

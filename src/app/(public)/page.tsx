@@ -92,7 +92,7 @@ export default async function HomePage() {
                       <Link
                         key={slot.start.toISOString()}
                         href={`/book?service=${showcase!.id}&date=${day.dateKey}&location=STUDIO&start=${encodeURIComponent(slot.start.toISOString())}`}
-                        className="tabular rounded-full border border-plum/30 bg-white px-3 py-1.5 text-sm font-semibold text-plum transition-colors hover:bg-plum hover:text-white"
+                        className="tabular rounded-full border border-plum/30 bg-field px-3 py-1.5 text-sm font-semibold text-plum transition-colors hover:bg-plum hover:text-paper"
                       >
                         {formatTime(slot.start, lang)}
                       </Link>

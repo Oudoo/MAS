@@ -25,7 +25,7 @@ export default defineConfig({
   projects: [
     {
       name: "desktop-1440",
-      testMatch: /(walkthrough|access)\.spec\.ts/,
+      testMatch: /(walkthrough|access|theme)\.spec\.ts/,
       use: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
     },
     {

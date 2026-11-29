@@ -11,6 +11,7 @@ const en = {
     language: "Language",
     switchTo: "العربية",
     switchToLabel: "Switch to Arabic",
+    themeToggle: "Switch between day and night mode",
     save: "Save",
     saving: "Saving…",
     saved: "Saved",
@@ -546,6 +547,7 @@ const en = {
     copiedStatus: "Copied",
     generated: "Drafted",
     sourceKinds: { service: "Service", policy: "Policy", availability: "Availability", settings: "Settings", interpretation: "Interpretation", guardrail: "Guardrail" } as Record<string, string>,
+    intentLabels: { AVAILABILITY: "Availability", PRICE: "Price", PARTY: "Party", DEPOSIT: "Deposit", TRIAL: "Trial", CANCELLATION: "Cancellation", LOCATION: "Location", UNSUPPORTED: "Not offered", GENERAL: "General" } as Record<string, string>,
   },
   settings: {
     title: "Settings",

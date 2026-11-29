@@ -38,14 +38,14 @@ export default async function BridalEventPage(props: PageProps<"/app/bridal/[id]
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow flex flex-wrap items-center gap-2">
-            {formatDateKey(cairoDateKey(event.readyBy), lang, "long")} · <Ref value={b.reference} />
+            {formatDateKey(cairoDateKey(event.readyBy), lang, "long")} · {t.common.people(event.participants.length)} · <Ref value={b.reference} />
           </p>
           <h1 className="font-display mt-1 text-[2.2rem] leading-tight text-ink sm:text-5xl">{event.title}</h1>
-          <p className="mt-1 text-sm text-ink-2">{t.bridal.venue}: {event.venue}</p>
-          {event.notes ? <p className="mt-1 text-sm text-muted">{event.notes}</p> : null}
+          <p className="mt-1 text-sm text-ink-2">{t.bridal.venue}: <bdi>{event.venue}</bdi></p>
+          {event.notes ? <p className="mt-1 text-sm text-muted"><bdi>{event.notes}</bdi></p> : null}
         </div>
         <div className="flex flex-col items-end gap-2">
-          <div className="rounded-xl border border-ink bg-ink px-4 py-2 text-white">
+          <div className="rounded-xl border border-ink bg-ink px-4 py-2 text-paper">
             <p className="text-xs opacity-80">{t.bridal.readyBy}</p>
             <p className="font-display tabular text-3xl leading-none" data-testid="ready-by"><bdi>{formatTime(event.readyBy, lang)}</bdi></p>
           </div>

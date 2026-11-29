@@ -51,7 +51,7 @@ Without Docker, create a PostgreSQL 16 role and two databases that match `.env` 
 | Booking request | `/book` | Open |
 | Owner workspace | `/login` → `/app/today` | Demo passcode **`sheko-demo`** (from `DEMO_OWNER_PASSCODE`, shown on the login page unless `HIDE_DEMO_PASSCODE=true`) |
 
-Switch language with the **العربية / English** button in any header. The walkthrough is in [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md).
+Switch language with the **العربية / English** button and day/night with the moon/sun button in any header (without a stored choice, night mode follows the device setting). The walkthrough is in [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md).
 
 ## Demo data
 
@@ -73,6 +73,7 @@ Run `npm run demo:reset -- --yes` shortly before presenting so "today" matches t
 | `npm run screenshots` | Same as `test:e2e`, also writing review screenshots to `docs/screenshots/` |
 | `npm run verify:restart` | AT-13: submits one request, restarts the server and reads it back (needs a build) |
 | `npm run db:migrate` / `npm run db:seed` / `npm run demo:reset -- --yes` | Database lifecycle |
+| `npm run brochure:capture` / `npm run brochure:build` | Client brochure: screenshots from a running build, then the bilingual A4 PDF (see [docs/brochure/README.md](docs/brochure/README.md)) |
 
 The integration and end-to-end suites wipe and re-seed their database; they **refuse to run** unless `TEST_DATABASE_URL` points at a local database whose name ends in `_test`.
 
@@ -88,7 +89,8 @@ src/server/assistant/   reply-provider contract, deterministic simulated provide
 src/server/actions/     owner server actions (every one re-checks the session)
 src/lib/                time (Africa/Cairo), money, phone, i18n dictionaries (en / ar)
 tests/                  unit, integration (PostgreSQL) and Playwright e2e suites
-docs/                   PEL state, product & design specs, demo guide, QA report, handover, screenshots
+scripts/                demo reset, e2e preparation, restart check, brochure capture and build
+docs/                   PEL state, product & design specs, demo guide, QA report, handover, screenshots, brochure
 ```
 
 ## Documentation
@@ -99,3 +101,4 @@ docs/                   PEL state, product & design specs, demo guide, QA report
 - [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) — five-to-seven-minute walkthrough, reset and recovery
 - [docs/QA_REPORT.md](docs/QA_REPORT.md) — acceptance mapping, commands and results
 - [docs/CLAUDE_HANDOVER.md](docs/CLAUDE_HANDOVER.md) — implementation handover to the PEL orchestrator
+- [docs/brochure/README.md](docs/brochure/README.md) — how the bilingual client brochure is captured and built (photos and output stay out of git)

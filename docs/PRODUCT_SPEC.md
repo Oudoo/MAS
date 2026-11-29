@@ -26,7 +26,7 @@ Show Sheko, with his own (provisional) brand, how one connected system can repla
 | FIN-01 | Financial management | Quote lines (service, guests, travel), agreed price, append-only ledger (deposit, payments, refunds linked to receipts), methods and references, attributable expenses, derived cash collected / outstanding / contribution, finance overview by period with drill-down. |
 | AI-01 | AI-assisted communications | **Simulated AI** (deterministic rules) drafts an editable WhatsApp-style reply grounded in the configured catalogue, policies and live availability; shows the information used, interpretations, clarifying questions and guardrails; copy to clipboard; history. No message is sent. |
 | CFG-01 | Business settings | Display name & tagline (EN/AR), default visitor language, services & prices (incl. per-guest price, pricing type, durations, studio/on-location, public/active), working hours, booking rules & buffers, travel zones, team resources, deposit/cancellation/balance policies (EN/AR), blocked periods. All marked as demo defaults. |
-| UX-01 | Responsive & bilingual | English and Arabic with real `lang`/`dir`, logical CSS properties, Arabic typefaces, LTR isolation for phones/amounts/references, keyboard focus, touch targets ≥ 44 px, reduced motion. Verified at 1440, 390 and 375 px. |
+| UX-01 | Responsive & bilingual | English and Arabic with real `lang`/`dir`, logical CSS properties, Arabic typefaces, LTR isolation for phones/amounts/references, direction isolation for typed text, day and night themes (switch in every header, or the device setting), keyboard focus, touch targets ≥ 44 px, reduced motion. Verified at 1440, 390 and 375 px. |
 
 ## 4. Business rules (deterministic)
 
@@ -85,6 +85,7 @@ Suggestion: for the latest participant in error, try every artist and 5-minute s
 - Prices are stated only for a matched configured service (or the configured featured list); availability only for an explicit date, with the times actually open; "next <weekday>" is read as the first upcoming one and shown as an interpretation.
 - Missing date, service, party size, ambiguous "7" (morning/evening), week-only dates and day/month order trigger clarifying questions. Unknown services (hair, hijab, nails) are acknowledged without price or availability.
 - Arabic replies speak in Sheko's masculine first person (أنا متاح، محتاج) and address the customer with «حضرتك».
+- The notes beside a draft (information used, guardrails) are written in the language of Sheko's interface, whatever the reply language, and quote the client's own words for a date ("next saturday", «الخميس الجاي»).
 
 ## 5. Demo scope and boundaries
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LanguageToggle } from "@/components/language-toggle";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Icon } from "@/components/icons";
 import { DemoBadge, Wordmark } from "@/components/ui";
 import { SidebarNav, TabBar } from "@/components/workspace-nav";
@@ -43,7 +44,10 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
             <Icon name="external" width={16} height={16} /> {t.nav.publicSite}
           </Link>
           <div className="flex items-center justify-between gap-2">
-            <LanguageToggle lang={lang} />
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <LanguageToggle lang={lang} />
+            </div>
             <form action={signOutAction}>
               <button type="submit" className="min-h-10 rounded-full px-3 text-sm font-medium text-ink-2 hover:bg-paper-2 hover:text-ink">
                 {t.common.signOut}
@@ -60,6 +64,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
           </Link>
           <div className="flex items-center gap-2">
             <DemoBadge label={t.common.demo} />
+            <ThemeToggle />
             <LanguageToggle lang={lang} />
           </div>
         </header>
