@@ -9,7 +9,7 @@
  */
 
 import { formatMoney } from "@/lib/money";
-import { formatDateKey, formatDuration, formatTime } from "@/lib/time";
+import { formatDateKey, formatDuration, formatMinuteOfDay, formatTime } from "@/lib/time";
 import {
   detectIntents,
   detectLanguage,
@@ -128,15 +128,22 @@ export class SimulatedReplyProvider implements ReplyProvider {
             : service ?? [...ctx.services].filter((s) => s.priceType !== "QUOTE").sort((a, b) => a.durationMin - b.durationMin)[0];
         if (checkService) {
           const partySize = checkService.supportsParty ? entities.partySize ?? 1 : 1;
-          const day = await ctx.availability(date.dateKey, checkService.id, partySize);
+          const readyByMin = time.readyBy && time.minuteOfDay !== undefined ? time.minuteOfDay : undefined;
+          const day = await ctx.availability(date.dateKey, checkService.id, partySize, readyByMin);
           const dateLabel = formatDateKey(date.dateKey, lang, "long");
           const checkedAt = formatTime(ctx.now, "en");
+          const readyLabel = readyByMin !== undefined ? formatMinuteOfDay(readyByMin, lang) : "";
           if (day.status === "OPEN") {
-            const picks = pickSpread(day.starts, 3).map((d) => formatTime(d, lang));
+            // With a deadline, offer the latest starts that still finish in time (freshest makeup).
+            const picks = (readyByMin !== undefined ? day.starts.slice(-3) : pickSpread(day.starts, 3)).map((d) => formatTime(d, lang));
             paragraphs.push(
-              ar
-                ? `أنا متاح يوم ${dateLabel}. مواعيد البدء المتاحة${service ? ` لـ${serviceName(checkService, lang)}` : ""}: ${listJoin(picks, lang)}.`
-                : `I'm available on ${dateLabel}. Open start times${service ? ` for ${serviceName(checkService, lang).toLowerCase()}` : ""}: ${listJoin(picks, lang)}.`,
+              readyByMin !== undefined
+                ? ar
+                  ? `أنا متاح يوم ${dateLabel}. للجاهزية الساعة ${readyLabel}، مواعيد البدء المناسبة${service ? ` لـ${serviceName(checkService, lang)}` : ""}: ${listJoin(picks, lang)}.`
+                  : `I'm available on ${dateLabel}. To be ready by ${readyLabel}, these start times work${service ? ` for ${serviceName(checkService, lang).toLowerCase()}` : ""}: ${listJoin(picks, lang)}.`
+                : ar
+                  ? `أنا متاح يوم ${dateLabel}. مواعيد البدء المتاحة${service ? ` لـ${serviceName(checkService, lang)}` : ""}: ${listJoin(picks, lang)}.`
+                  : `I'm available on ${dateLabel}. Open start times${service ? ` for ${serviceName(checkService, lang).toLowerCase()}` : ""}: ${listJoin(picks, lang)}.`,
             );
             paragraphs.push(
               ar
@@ -146,7 +153,7 @@ export class SimulatedReplyProvider implements ReplyProvider {
             sources.push({
               kind: "availability",
               label: `Calendar · ${formatDateKey(date.dateKey, "en")}`,
-              detail: `${day.starts.length} open starts for ${checkService.nameEn}${partySize > 1 ? ` (party of ${partySize})` : ""}; public booking rules (${ctx.business.minNoticeHours}h notice); checked ${checkedAt}`,
+              detail: `${day.starts.length} open starts for ${checkService.nameEn}${partySize > 1 ? ` (party of ${partySize})` : ""}${readyByMin !== undefined ? ` finishing by ${formatMinuteOfDay(readyByMin, "en")}` : ""}; public booking rules (${ctx.business.minNoticeHours}h notice); checked ${checkedAt}`,
             });
             if (!service) {
               clarifications.push(ar ? "نوع الخدمة (زفاف، خطوبة، سواريه…)" : "which service you'd like (bridal, engagement, soirée…)");
@@ -160,7 +167,11 @@ export class SimulatedReplyProvider implements ReplyProvider {
             const nextDays = await ctx.nextOpenDays(date.dateKey, checkService.id, 2);
             const nextLabels = nextDays.map((k) => formatDateKey(k, lang));
             const lead =
-              day.status === "CLOSED"
+              readyByMin !== undefined && day.status === "FULL"
+                ? ar
+                  ? `يوم ${dateLabel} مفيش وقت يخلّص قبل الساعة ${readyLabel}.`
+                  : `On ${dateLabel} I can't finish before ${readyLabel}.`
+                : day.status === "CLOSED"
                 ? ar
                   ? `مش بستقبل حجوزات يوم ${formatDateKey(date.dateKey, lang, "weekday")}.`
                   : `I don't take appointments on ${formatDateKey(date.dateKey, "en", "long").split(",")[0]}s.`

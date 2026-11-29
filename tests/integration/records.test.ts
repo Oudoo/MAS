@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { createPrismaClient } from "@/server/db";
 import { draftReply, saveFinalText } from "@/server/assistant";
 import { confirmBooking, createBookingRequest } from "@/server/domain/bookings";
-import { loadBridalPlan, saveBridalPlan } from "@/server/domain/bridal-service";
+import { createBridalPlanFromBooking, loadBridalPlan, saveBridalPlan } from "@/server/domain/bridal-service";
 import { saveLook } from "@/server/domain/clients";
 import { DomainError } from "@/server/domain/errors";
 import { addExpense, bookingFinance, recordPayment, recordRefund } from "@/server/domain/ledger";
@@ -101,6 +101,31 @@ describe("AT-06 bridal party scheduling", () => {
     expect(codes).toContain("DURATION_SHORT");
   });
 
+  it("drafts a conflict-free run-of-show from a public party request", async () => {
+    const req = await createBookingRequest(db, {
+      serviceId: "demo-svc-bridal",
+      dateKey: day(15),
+      start: at(15, 12, 0).toISOString(),
+      locationType: "STUDIO",
+      readyBy: "16:00",
+      partySize: 3,
+      name: "Party Bride",
+      phone: "01005550501",
+      language: "en",
+    });
+    const booking = await db.booking.findUniqueOrThrow({ where: { id: req.id } });
+    expect(booking.serviceMin).toBe(120); // 2 guests × 45 min run in parallel with the bride
+    expect(booking.quotedTotalMinor).toBe(800_000 + 2 * 120_000);
+
+    const event = await createBridalPlanFromBooking(db, req.id, ACTOR);
+    const plan = await loadBridalPlan(db, event.id);
+    expect(plan!.event.participants).toHaveLength(3);
+    expect(plan!.event.participants.filter((p) => p.resourceId === "demo-res-nour")).toHaveLength(2);
+    expect(plan!.analysis.errorCount).toBe(0);
+    // Idempotent: asking again returns the same plan.
+    expect((await createBridalPlanFromBooking(db, req.id, ACTOR)).id).toBe(event.id);
+  });
+
   it("refuses a schedule that would overlap another confirmed booking of the lead artist", async () => {
     const other = await createBookingRequest(db, {
       serviceId: "demo-svc-soiree",
@@ -197,6 +222,19 @@ describe("AT-08 communication assistant", () => {
     const vague = await draftReply(db, { inquiry: "Are you available next week?", language: "auto" });
     expect(vague.draft.sources.some((s) => s.kind === "availability")).toBe(false);
     expect(vague.draft.clarifications.join(" ")).toMatch(/which day next week/);
+  });
+
+  it("never offers a start that would miss the customer's ready-by time", async () => {
+    const { draft } = await draftReply(db, { inquiry: "Can you handle a bridal party of four? We need to be ready by 4 pm next Saturday.", language: "auto" });
+    expect(draft.text).toMatch(/To be ready by 4:00\s?pm/);
+    const offered = [...draft.text.matchAll(/(\d{1,2}):(\d{2})\s?(am|pm)/gi)]
+      .filter((m) => draft.text.indexOf(m[0]) > draft.text.indexOf("these start times work"))
+      .slice(0, 3)
+      .map((m) => (Number(m[1]) % 12) * 60 + Number(m[2]) + (m[3]!.toLowerCase() === "pm" ? 720 : 0));
+    expect(offered.length).toBeGreaterThan(0);
+    // Party of four on the lead artist takes 135 min, so every start must be at or before 1:45 pm.
+    for (const start of offered) expect(start + 135).toBeLessThanOrEqual(16 * 60);
+    expect(draft.sources.find((s) => s.kind === "availability")?.detail).toContain("finishing by 4:00");
   });
 
   it("refuses to invent unsupported services and asks for missing details", async () => {

@@ -1,5 +1,5 @@
 import type { Db } from "@/server/db";
-import { addDaysToKey, cairoDateKey } from "@/lib/time";
+import { addDaysToKey, cairoDateKey, cairoToUtc } from "@/lib/time";
 import { computeAvailability, getSettings, summarizeRange } from "@/server/domain/availability";
 import { DomainError } from "@/server/domain/errors";
 import { SimulatedReplyProvider } from "./simulated";
@@ -73,7 +73,7 @@ export async function buildGroundingContext(db: Db, now: Date = new Date()): Pro
       leadNameAr: lead?.nameAr ?? settings.displayNameAr,
       assistantCount: resources.filter((r) => r.kind === "ASSISTANT").length,
     },
-    availability: async (dateKey, serviceId, partySize) => {
+    availability: async (dateKey, serviceId, partySize, readyByMin) => {
       const service = services.find((s) => s.id === serviceId);
       const result = await computeAvailability(db, {
         serviceId,
@@ -81,6 +81,7 @@ export async function buildGroundingContext(db: Db, now: Date = new Date()): Pro
         locationType: service?.allowsStudio ? "STUDIO" : "MOBILE",
         zoneId: service?.allowsStudio ? null : zones[0]?.id,
         partySize,
+        readyBy: readyByMin !== undefined ? cairoToUtc(dateKey, readyByMin) : null,
         audience: "public",
         now,
       });

@@ -216,13 +216,32 @@ export function extractPartySize(text: string): { size?: number; note?: string }
 
 // ───────────── Time of day ─────────────
 
-export function extractTime(text: string): { text?: string; ambiguous?: boolean } {
+export interface TimeReading {
+  text?: string;
+  ambiguous?: boolean;
+  /** Minutes after midnight when the time is unambiguous (has am/pm, or is 13–23). */
+  minuteOfDay?: number;
+  /** True for "ready by 4 pm" / "قبل ٤" — a deadline rather than a start time. */
+  readyBy?: boolean;
+}
+
+export function extractTime(text: string): TimeReading {
   const n = normalizeText(text);
-  const m = /(?:\bat|\bby|\baround|ready by|الساعه|علي|قبل)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m|p\.m|ص|م|الصبح|صباحا|بالليل|مساء|المغرب|العصر)?/.exec(n);
+  const m = /(ready by|\bat|\bby|\baround|الساعه|علي|قبل|جاهزه)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|ص|م|الصبح|صباحا|بالليل|مساء|المغرب|العصر)?/.exec(n);
   if (!m) return {};
-  const hour = Number(m[1]);
-  if (hour < 1 || hour > 23) return {};
-  return { text: m[0].trim(), ambiguous: !m[3] && hour <= 12 };
+  const hour = Number(m[2]);
+  const minute = Number(m[3] ?? 0);
+  if (hour < 1 || hour > 23 || minute > 59) return {};
+  const meridiem = m[4];
+  const readyBy = /ready by|\bby|قبل|جاهزه/.test(m[1] ?? "");
+  let minuteOfDay: number | undefined;
+  if (meridiem) {
+    const pm = /^(pm|م|بالليل|مساء|المغرب|العصر)$/.test(meridiem);
+    minuteOfDay = ((hour % 12) + (pm ? 12 : 0)) * 60 + minute;
+  } else if (hour > 12) {
+    minuteOfDay = hour * 60 + minute;
+  }
+  return { text: m[0].trim(), ambiguous: minuteOfDay === undefined, minuteOfDay, readyBy };
 }
 
 export function matchZone<T extends { slug: string; nameEn: string; nameAr: string }>(text: string, zones: T[]): T | undefined {

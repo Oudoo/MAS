@@ -35,7 +35,9 @@ describe("inquiry parsing", () => {
     expect(detectServiceCategory("سعر مكياج العروسة")).toBe("BRIDAL");
     expect(matchZone("can you come to New Cairo?", [{ slug: "new-cairo", nameEn: "New Cairo", nameAr: "" }])?.slug).toBe("new-cairo");
     expect(extractTime("ready by 7").ambiguous).toBe(true);
-    expect(extractTime("ready by 7 pm").ambiguous).toBe(false);
+    expect(extractTime("ready by 7 pm")).toMatchObject({ ambiguous: false, minuteOfDay: 19 * 60, readyBy: true });
+    expect(extractTime("at 10 am").minuteOfDay).toBe(600);
+    expect(extractTime("جاهزة الساعة ٤ العصر").minuteOfDay).toBe(16 * 60);
     expect(detectIntents("What deposit do I need?")).toContain("DEPOSIT");
     expect(detectIntents("do you do hair?")).toContain("UNSUPPORTED");
   });
@@ -89,6 +91,19 @@ describe("simulated reply provider", () => {
     const d = await provider.generate("ممكن تيجي التجمع؟ احنا ٤ بنات عايزين مكياج سواريه", "auto", fakeContext(true));
     expect(d.text).toContain("10,000 ج.م");
     expect(d.text).not.toContain("1,200");
+  });
+
+  it("only offers starts that finish before a stated ready-by time", async () => {
+    const seen: Array<number | undefined> = [];
+    const ctx = fakeContext(true);
+    const base = ctx.availability;
+    ctx.availability = async (d, s, p, r) => {
+      seen.push(r);
+      return base(d, s, p, r);
+    };
+    const d = await provider.generate("Can you handle a bridal party of four? We need to be ready by 4 pm next Saturday.", "auto", ctx);
+    expect(seen).toEqual([16 * 60]);
+    expect(d.text).toContain("To be ready by 4:00 pm");
   });
 
   it("offers alternatives when the day is full instead of claiming availability", async () => {

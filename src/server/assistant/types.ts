@@ -102,7 +102,8 @@ export interface GroundingContext {
   services: GroundService[];
   zones: GroundZone[];
   team: { leadName: string; leadNameAr: string; assistantCount: number };
-  availability: (dateKey: string, serviceId: string, partySize: number) => Promise<DayAvailability>;
+  /** Public availability; with readyByMin only starts that finish by that Cairo time are returned. */
+  availability: (dateKey: string, serviceId: string, partySize: number, readyByMin?: number) => Promise<DayAvailability>;
   nextOpenDays: (fromKey: string, serviceId: string, count: number) => Promise<string[]>;
 }
 
