@@ -38,7 +38,7 @@ export function TimingStrip({
   const segments = [
     { key: "travel-out", min: timing.travelMin, label: t.timing.travel, cls: "hatch bg-brass-soft" },
     { key: "setup", min: timing.prepMin, label: t.timing.setup, cls: "hatch-plum bg-plum-soft" },
-    { key: "service", min: timing.serviceMin, label: t.timing.service, cls: "bg-plum" },
+    { key: "service", min: timing.serviceMin, label: t.timing.service, cls: "bg-event" },
     { key: "cleanup", min: timing.cleanupMin, label: t.timing.cleanup, cls: "hatch-plum bg-plum-soft" },
     { key: "travel-back", min: timing.travelMin, label: t.timing.travel, cls: "hatch bg-brass-soft" },
   ].filter((s) => s.min > 0);
@@ -48,6 +48,16 @@ export function TimingStrip({
       ? Math.min(100, ((readyBy.getTime() - leave.getTime()) / 60_000 / total) * 100)
       : null;
   const missesReadyBy = readyBy ? end.getTime() > readyBy.getTime() : false;
+  // Keep the ready-by label inside the strip: centred on the marker in the middle,
+  // extending back over the strip when the marker sits near either end.
+  const labelAlign =
+    readyPct === null
+      ? ""
+      : readyPct > 75
+        ? "-translate-x-full rtl:translate-x-full"
+        : readyPct < 25
+          ? ""
+          : "-translate-x-1/2 rtl:translate-x-1/2";
 
   return (
     <figure className={cn("w-full", className)}>
@@ -56,7 +66,7 @@ export function TimingStrip({
           {segments.map((s, i) => (
             <div
               key={s.key}
-              className={cn(s.cls, animate && "segment-in", i > 0 && "border-s border-white/70")}
+              className={cn(s.cls, animate && "segment-in", i > 0 && "border-s border-paper/70")}
               style={{ width: `${(s.min / total) * 100}%`, animationDelay: animate ? `${i * 90}ms` : undefined }}
               title={`${s.label} · ${formatDuration(s.min, lang)}`}
             />
@@ -67,8 +77,9 @@ export function TimingStrip({
             <div className={cn("h-full w-0.5", missesReadyBy ? "bg-danger" : "bg-ink")} />
             <span
               className={cn(
-                "absolute -top-0.5 -translate-x-1/2 rounded px-1 text-[0.65rem] font-bold whitespace-nowrap rtl:translate-x-1/2",
-                missesReadyBy ? "bg-danger text-white" : "bg-ink text-white",
+                "absolute -top-0.5 rounded px-1 text-[0.65rem] font-bold whitespace-nowrap",
+                labelAlign,
+                missesReadyBy ? "bg-danger text-paper" : "bg-ink text-paper",
               )}
             >
               {t.timing.readyBy} {formatTime(readyBy!, lang)}

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ZodError, z } from "zod";
+import { getI18n } from "@/lib/i18n/server";
 import { parseMoneyInput } from "@/lib/money";
 import { isValidDateKey } from "@/lib/time";
 import { draftReply, saveFinalText } from "@/server/assistant";
@@ -245,7 +246,11 @@ export async function createBridalPlanAction(bookingId: string): Promise<ActionR
 // ───────────── Assistant ─────────────
 
 export async function draftReplyAction(input: { inquiry: string; language: "auto" | "en" | "ar" }): Promise<ActionResult<{ id: string; draft: ReplyDraft }>> {
-  return run(async () => draftReply(db, input));
+  return run(async () => {
+    // The reply follows the customer's language; the notes beside it follow Sheko's interface.
+    const { lang } = await getI18n();
+    return draftReply(db, { inquiry: input.inquiry, language: input.language, noteLanguage: lang });
+  });
 }
 
 export async function saveReplyAction(id: string, text: string, status: "EDITED" | "COPIED"): Promise<ActionResult<null>> {

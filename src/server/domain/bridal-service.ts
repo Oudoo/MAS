@@ -186,7 +186,7 @@ export async function createBridalPlanFromBooking(db: Db, bookingId: string, act
     const event = await tx.bridalEvent.create({
       data: {
         bookingId,
-        title: `${booking.client.fullName} — party of ${booking.partySize}`,
+        title: booking.client.fullName,
         venue: booking.address ?? "Studio (Maadi)",
         readyBy,
         changeoverMin: settings.partyChangeoverMin,

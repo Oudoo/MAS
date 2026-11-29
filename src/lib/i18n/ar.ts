@@ -26,6 +26,7 @@ const ar: Dictionary = {
     language: "اللغة",
     switchTo: "English",
     switchToLabel: "التحويل إلى الإنجليزية",
+    themeToggle: "التبديل بين الوضع النهاري والليلي",
     save: "احفظ",
     saving: "جارٍ الحفظ…",
     saved: "تم الحفظ",
@@ -561,6 +562,7 @@ const ar: Dictionary = {
     copiedStatus: "منسوخة",
     generated: "مسودة",
     sourceKinds: { service: "خدمة", policy: "سياسة", availability: "مواعيد", settings: "إعدادات", interpretation: "تفسير", guardrail: "ضابط" },
+    intentLabels: { AVAILABILITY: "المواعيد", PRICE: "السعر", PARTY: "مجموعة", DEPOSIT: "العربون", TRIAL: "البروفة", CANCELLATION: "الإلغاء", LOCATION: "المكان", UNSUPPORTED: "خارج الخدمات", GENERAL: "استفسار عام" },
   },
   settings: {
     title: "الإعدادات",

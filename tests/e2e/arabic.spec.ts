@@ -15,10 +15,13 @@ test("Arabic public site and booking request are RTL and translated", async ({ p
   await snap(page, "17-arabic-public-home-mobile");
 
   await submitPublicRequest(page, {
-    serviceId: "demo-svc-soiree",
+    // Bridal asks for a ready-by time, whose label sits at the end of the timing strip.
+    serviceId: "demo-svc-bridal",
     date: dayKey(14),
     name: "ريم عادل",
     phone: "٠١٢٢٥٥٥٠٤٤٤",
+    readyBy: "17:00",
+    pickRecommended: true,
     labels: { readyBy: "ميعاد الجاهزية", times: "اختيار وقت البدء", name: "الاسم بالكامل", phone: "رقم الموبايل", submit: "إرسال طلب الحجز" },
   });
   await expect(page.getByText("الإجمالي التقديري").first()).toBeVisible();
@@ -53,5 +56,8 @@ test("Arabic workspace addresses Sheko with masculine phrasing", async ({ page }
   await page.getByRole("button", { name: "اكتب مسودة الرد" }).click();
   await expect(page.getByTestId("draft-text")).toHaveValue(/حضرتك/);
   await expect(page.getByTestId("draft-text")).toHaveAttribute("dir", "rtl");
+  // The notes beside the draft follow Sheko's interface language.
+  await expect(page.getByTestId("sources")).toContainText("التقويم ·");
+  await expect(page.getByTestId("sources")).not.toContainText("Calendar");
   await snap(page, "21-arabic-assistant-mobile");
 });

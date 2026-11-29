@@ -60,7 +60,7 @@ export default async function BookingPage(props: PageProps<"/app/bookings/[id]">
             <div className="p-4 sm:p-5">
               <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
                 <Item term={t.booking.when} value={<bdi>{formatDateTime(b.startsAt, lang)}–{formatTime(b.endsAt, lang)}</bdi>} />
-                <Item term={t.booking.location} value={`${locationText(b, lang, t)}${b.address ? ` — ${b.address}` : ""}`} />
+                <Item term={t.booking.location} value={<>{locationText(b, lang, t)}{b.address ? <> — <bdi>{b.address}</bdi></> : null}</>} />
                 {b.partySize > 1 ? <Item term={t.booking.party} value={t.common.people(b.partySize)} /> : null}
                 {b.readyBy ? <Item term={t.booking.readyBy} value={<bdi className="tabular">{formatTime(b.readyBy, lang)}</bdi>} /> : null}
                 <Item term={t.booking.source} value={t.sources[b.source]} />
@@ -77,7 +77,7 @@ export default async function BookingPage(props: PageProps<"/app/bookings/[id]">
               {b.notes ? (
                 <div className="mt-4 rounded-lg bg-paper-2 p-3 text-sm">
                   <p className="text-xs font-semibold text-muted">{t.booking.customerNotes}</p>
-                  <p className="mt-0.5 text-ink">{b.notes}</p>
+                  <p className="mt-0.5 text-ink"><bdi>{b.notes}</bdi></p>
                 </div>
               ) : null}
             </div>
@@ -167,7 +167,7 @@ export default async function BookingPage(props: PageProps<"/app/bookings/[id]">
                       })()}
                     </p>
                   ) : e.type === "CANCELLED" || e.type === "EXPENSE" || e.type === "REFUND" ? (
-                    <p className="text-xs text-ink-2">{e.message}</p>
+                    <p className="text-xs text-ink-2"><bdi>{e.message}</bdi></p>
                   ) : null}
                 </li>
               ))}
@@ -202,16 +202,16 @@ export default async function BookingPage(props: PageProps<"/app/bookings/[id]">
             <div className="p-4 text-sm sm:p-5">
               {look ? (
                 <>
-                  <p className="font-semibold text-ink">{look.title}</p>
+                  <p className="font-semibold text-ink"><bdi>{look.title}</bdi></p>
                   <p className="text-xs text-muted">{formatDateKey(cairoDateKey(look.lookDate), lang)} · {t.looks.version(look.version)}</p>
                   {look.lipShade ? (
-                    <p className="mt-2"><span className="text-xs font-semibold text-muted">{t.looks.lipShade}: </span>{look.lipShade}</p>
+                    <p className="mt-2"><span className="text-xs font-semibold text-muted">{t.looks.lipShade}: </span><bdi>{look.lipShade}</bdi></p>
                   ) : null}
                   <ul className="mt-2 space-y-0.5 text-ink-2">
                     {look.products.slice(0, 5).map((p) => (
                       <li key={p.id}>
-                        <span className="text-xs font-semibold text-muted">{t.lookAreas[p.area as keyof typeof t.lookAreas] ?? p.area}</span> · {p.product}
-                        {p.shade ? <> — <span className="font-medium text-ink">{p.shade}</span></> : null}
+                        <span className="text-xs font-semibold text-muted">{t.lookAreas[p.area as keyof typeof t.lookAreas] ?? p.area}</span> · <bdi>{p.product}</bdi>
+                        {p.shade ? <> — <span className="font-medium text-ink"><bdi>{p.shade}</bdi></span></> : null}
                       </li>
                     ))}
                   </ul>

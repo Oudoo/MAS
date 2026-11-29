@@ -37,7 +37,7 @@ export function SidebarNav({ pendingCount }: { pendingCount: number }) {
               <Icon name={item.icon} className={active ? "text-plum" : "text-muted"} />
               <span className="flex-1">{t.nav[item.key]}</span>
               {item.key === "bookings" && pendingCount > 0 ? (
-                <span className="tabular rounded-full bg-warn px-1.5 text-xs font-bold text-white" aria-label={t.today.pendingCount(pendingCount)}>
+                <span className="tabular rounded-full bg-warn px-1.5 text-xs font-bold text-paper" aria-label={t.today.pendingCount(pendingCount)}>
                   {pendingCount}
                 </span>
               ) : null}
@@ -75,7 +75,7 @@ export function TabBar({ pendingCount }: { pendingCount: number }) {
                 <Icon name={tab.icon} />
                 {tab.key === "more" ? t.nav.more : t.nav[tab.key]}
                 {tab.key === "bookings" && pendingCount > 0 ? (
-                  <span className="tabular absolute top-1.5 start-[55%] rounded-full bg-warn px-1 text-[0.6rem] font-bold text-white">{pendingCount}</span>
+                  <span className="tabular absolute top-1.5 start-[55%] rounded-full bg-warn px-1 text-[0.6rem] font-bold text-paper">{pendingCount}</span>
                 ) : null}
               </Link>
             </li>

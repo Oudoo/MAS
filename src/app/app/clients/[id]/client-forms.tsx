@@ -216,7 +216,7 @@ export function LookEditor({
         <legend className="mb-2 text-sm font-semibold text-ink">{t.looks.products}</legend>
         <div className="flex flex-col gap-2">
           {v.products.map((p, i) => (
-            <div key={i} className="grid grid-cols-2 gap-2 rounded-lg bg-white p-2 sm:grid-cols-[8rem_1fr_1fr_1fr_auto]">
+            <div key={i} className="grid grid-cols-2 gap-2 rounded-lg bg-field p-2 sm:grid-cols-[8rem_1fr_1fr_1fr_auto]">
               <select aria-label={t.looks.area} value={p.area} onChange={(e) => setProduct(i, "area", e.target.value)} className={inputClass}>
                 {AREAS.map((a) => (
                   <option key={a} value={a}>{t.lookAreas[a as keyof Dictionary["lookAreas"]]}</option>

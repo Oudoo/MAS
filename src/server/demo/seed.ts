@@ -318,10 +318,10 @@ const LOOKS = [
 
 const PARTICIPANTS = [
   { id: "demo-pt-bride", name: "Mariam Fathy", role: "BRIDE" as const, service: "bridal", durationMin: 120, resourceId: LEAD, time: [13, 30], prepStatus: "NOT_STARTED" as const, sortOrder: 1, notes: "First look with the photographer at 4 pm." },
-  { id: "demo-pt-mother", name: "Hoda Fathy (mother of the bride)", role: "MOTHER_OF_BRIDE" as const, service: "bridesmaid", durationMin: 60, resourceId: ASSISTANT, time: [12, 0], prepStatus: "NOT_STARTED" as const, sortOrder: 2, notes: "Lighter look; wears glasses." },
-  { id: "demo-pt-laila", name: "Laila Samir (bridesmaid)", role: "BRIDESMAID" as const, service: "bridesmaid", durationMin: 45, resourceId: ASSISTANT, time: [13, 10], prepStatus: "NOT_STARTED" as const, sortOrder: 3, notes: null },
+  { id: "demo-pt-mother", name: "Hoda Fathy", role: "MOTHER_OF_BRIDE" as const, service: "bridesmaid", durationMin: 60, resourceId: ASSISTANT, time: [12, 0], prepStatus: "NOT_STARTED" as const, sortOrder: 2, notes: "Lighter look; wears glasses." },
+  { id: "demo-pt-laila", name: "Laila Samir", role: "BRIDESMAID" as const, service: "bridesmaid", durationMin: 45, resourceId: ASSISTANT, time: [13, 10], prepStatus: "NOT_STARTED" as const, sortOrder: 3, notes: null },
   // Deliberate clash: Yasmin is on Sheko while he is with the bride.
-  { id: "demo-pt-yasmin", name: "Yasmin Khaled (bridesmaid)", role: "BRIDESMAID" as const, service: "bridesmaid", durationMin: 45, resourceId: LEAD, time: [15, 0], prepStatus: "NOT_STARTED" as const, sortOrder: 4, notes: "Arrives at 2:30 pm." },
+  { id: "demo-pt-yasmin", name: "Yasmin Khaled", role: "BRIDESMAID" as const, service: "bridesmaid", durationMin: 45, resourceId: LEAD, time: [15, 0], prepStatus: "NOT_STARTED" as const, sortOrder: 4, notes: "Arrives at 2:30 pm." },
 ];
 
 export interface SeedSummary {
@@ -546,7 +546,7 @@ export async function seedDemo(
       // ── Bridal party (with a deliberate clash to resolve during the demo)
       const eventRow = {
         bookingId: "demo-bk-mariam",
-        title: "Mariam Fathy — bridal party of 4",
+        title: "Mariam Fathy",
         venue: "Nile-view hotel, Garden City (demo venue) — bridal suite",
         readyBy: at(4, 16, 0),
         changeoverMin: DEMO_SETTINGS.partyChangeoverMin,

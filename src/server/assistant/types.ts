@@ -107,9 +107,14 @@ export interface GroundingContext {
   nextOpenDays: (fromKey: string, serviceId: string, count: number) => Promise<string[]>;
 }
 
+export interface ReplyOptions {
+  /** Language of the owner's interface, for sources and guardrails (default English). */
+  noteLanguage?: ReplyLanguage;
+}
+
 export interface ReplyProvider {
   id: string;
   label: string;
   simulated: boolean;
-  generate(inquiry: string, language: "auto" | ReplyLanguage, ctx: GroundingContext): Promise<ReplyDraft>;
+  generate(inquiry: string, language: "auto" | ReplyLanguage, ctx: GroundingContext, options?: ReplyOptions): Promise<ReplyDraft>;
 }

@@ -42,11 +42,11 @@ export default async function BookingsPage(props: PageProps<"/app/bookings">) {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold",
-                  active ? "border-plum bg-plum text-white" : "border-line-strong bg-card text-ink-2 hover:border-plum",
+                  active ? "border-plum bg-plum text-paper" : "border-line-strong bg-card text-ink-2 hover:border-plum",
                 )}
               >
                 {f === "ALL" ? t.bookings.filterAll : t.status[f]}
-                <span className={cn("tabular text-xs", active ? "text-white/80" : "text-muted")}>{n}</span>
+                <span className={cn("tabular text-xs", active ? "text-paper/80" : "text-muted")}>{n}</span>
               </Link>
             );
           })}

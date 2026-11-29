@@ -26,6 +26,8 @@ Concept B (Kanban/event boards first) was set aside: Sheko's daily decisions are
 
 Measured WCAG contrast (on paper `#FAF7F2` unless noted): muted text 5.62:1 · secondary ink 9.32:1 · plum 8.68:1 · white on plum 9.27:1 · brass-ink 6.06:1 · danger 6.36:1 · warn on its tint 5.24:1 · ok on its tint 5.51:1 · muted on paper-2 5.20:1. Raw brass (3.13:1) is used only for rules, hatching and large display numerals (≥ 24 px, where 3:1 applies).
 
+**Night mode.** The same tokens are redefined on a warm near-black: paper `#141012`, card `#1B1619`, field `#231D20`, ink `#F3ECE4`, muted `#AB9FA3`, plum `#E3AEC2`, brass `#C9A27C`, status ok `#8BD1AB` · warn `#E9BB6B` · danger `#F29A92` · info `#95C9E0`, each with a dark tint. It applies when `<html data-theme="dark">` is set by the moon/sun switch in every header (stored in the `theme` cookie and read on the server, so there is no flash), or when no choice is stored and the device prefers dark. Component rules: text on a solid token fill uses `text-paper`; inputs use `bg-field` with `border-field-line`; calendar, bridal and timing-strip service blocks use the `event`, `event-done` and `event-live` fills with `text-on-event`. Measured: every text pair ≥ 4.5:1 in both themes; ivory on the event fills ≥ 9.29:1; field borders ≥ 3:1.
+
 Typography (self-hosted, no network at build time):
 - English display: **Instrument Serif** (italic for the "Sheko" wordmark); UI: **DM Sans** (variable).
 - Arabic display: **Noto Naskh Arabic**; UI: **IBM Plex Sans Arabic**; line-height 1.7, no letter-spacing.
@@ -62,11 +64,13 @@ States: loading skeleton for workspace routes, error boundary with retry, 404 pa
 - `<html lang dir>` comes from the `lang` cookie (or the business default). Toggle in every header.
 - Layout uses logical properties (`ms-`, `pe-`, `start-`, `text-start`, `border-s`, `insetInlineStart`), so grids, timelines and the timing strip mirror naturally; directional arrow icons are flipped in RTL; the hatched travel segments start from the inline start.
 - Phone numbers, references, transfer references and time ranges are wrapped in LTR-isolated `<bdi>` elements; amounts are formatted per language (`EGP 8,000` / `8,000 ج.م`) with Latin digits; dates use `ar-EG-u-nu-latn` / `en-GB`; Arabic-Indic digits typed by users are accepted.
+- Text typed by Sheko or clients (notes, venues, addresses, look fields, products and shades, block reasons, payment notes) is wrapped in `<bdi>`, so an English note keeps its word order and full stop inside an Arabic page, and the reverse.
+- The assistant's notes for Sheko (information used, guardrails) follow the interface language; the draft follows the customer's language.
 - Owner-facing Arabic addresses Sheko in the masculine (أكّد الحجز، سجّل دفعة، ألغِ الحجز، احفظ، صباح الخير يا شيكو). Public controls use neutral noun phrases (طلب حجز، اختيار التاريخ); the hero addresses the bride in the feminine. Assistant drafts speak as Sheko («أنا متاح») and address customers as «حضرتك».
 
 ## 6. Interaction & accessibility
 
 - Visible plum focus ring on every interactive element; skip link; landmark and heading structure; labelled form fields with hints and `role=alert` errors; radio semantics for service, location, day and time choices; `aria-current` for navigation and selection; text alternatives for the timing strip (caption list).
-- Touch targets ≥ 44 px on phones; no hover-only information; horizontal scrolling only inside the date strip, filter tabs and the balances table.
+- Touch targets ≥ 44 px on phones; no hover-only information; horizontal scrolling only inside the date strip, filter tabs and the balances table. The ready-by label on the timing strip extends back over the strip when its marker sits near either end, so it never pushes past a phone's edge.
 - Reduced motion removes the strip and rise-in animations.
 - Verified automatically at 1440 × 900, 390 × 844 and 375 × 812 (EN and AR): no horizontal page overflow, principal flows complete. Screen-reader passes have not been performed (see QA report).

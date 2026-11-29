@@ -126,7 +126,7 @@ export default async function SettingsPage() {
               {blocks.map((b) => (
                 <li key={b.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm sm:px-5">
                   <span>
-                    <span className="font-semibold text-ink">{b.reason}</span>
+                    <span className="font-semibold text-ink"><bdi>{b.reason}</bdi></span>
                     <span className="block text-xs text-muted">
                       {formatDateKey(cairoDateKey(b.startsAt), lang)} · <bdi className="tabular">{formatTime(b.startsAt, lang)}–{formatTime(b.endsAt, lang)}</bdi> · {b.resource ? (ar ? b.resource.nameAr : b.resource.name) : t.settings.everyone} · {t.settings.blockKinds[b.kind]}
                     </span>

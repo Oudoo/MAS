@@ -119,7 +119,7 @@ export default async function CalendarPage(props: PageProps<"/app/calendar">) {
                   key={v}
                   href={`/app/calendar?view=${v}&date=${date}`}
                   aria-current={view === v ? "page" : undefined}
-                  className={cn("min-h-9 rounded-full px-3.5 py-1.5 text-sm font-semibold", view === v ? "bg-plum text-white" : "text-ink-2 hover:text-plum")}
+                  className={cn("min-h-9 rounded-full px-3.5 py-1.5 text-sm font-semibold", view === v ? "bg-plum text-paper" : "text-ink-2 hover:text-plum")}
                 >
                   {t.calendar[v]}
                 </Link>
@@ -182,7 +182,7 @@ export default async function CalendarPage(props: PageProps<"/app/calendar">) {
                 <p className="text-ink-2">
                   {formatDateKey(cairoDateKey(selected.startsAt), lang, "long")} · <bdi className="tabular">{formatTime(selected.startsAt, lang)}–{formatTime(selected.endsAt, lang)}</bdi>
                 </p>
-                <p className="text-ink-2">{locationText(selected, lang, t)}{selected.address ? ` — ${selected.address}` : ""}</p>
+                <p className="text-ink-2">{locationText(selected, lang, t)}{selected.address ? <> — <bdi>{selected.address}</bdi></> : null}</p>
                 <p><Phone e164={selected.client.phone} /></p>
                 <TimingStrip
                   timing={{ travelMin: selected.travelMin, prepMin: selected.prepMin, serviceMin: selected.serviceMin, cleanupMin: selected.cleanupMin }}
@@ -217,7 +217,7 @@ export default async function CalendarPage(props: PageProps<"/app/calendar">) {
 function Legend({ t }: { t: Dictionary }) {
   return (
     <ul aria-label={t.calendar.legend} className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2">
-      <li className="flex items-center gap-1.5"><span className="h-3 w-5 rounded-sm bg-plum" />{t.status.CONFIRMED}</li>
+      <li className="flex items-center gap-1.5"><span className="h-3 w-5 rounded-sm bg-event ring-1 ring-event-edge/40 ring-inset" />{t.status.CONFIRMED}</li>
       <li className="flex items-center gap-1.5"><span className="hatch h-3 w-5 rounded-sm bg-brass-soft" />{t.calendar.legendBuffer}</li>
       <li className="flex items-center gap-1.5"><span className="h-3 w-5 rounded-sm border-2 border-dashed border-warn bg-warn-soft" />{t.calendar.legendPending}</li>
       <li className="flex items-center gap-1.5"><span className="hatch-grey h-3 w-5 rounded-sm bg-paper-2" />{t.calendar.legendBlocked}</li>
@@ -284,14 +284,19 @@ function BookingBlock({
       scroll={false}
       aria-current={selected ? "true" : undefined}
       aria-label={`${formatTime(b.startsAt, lang)} ${b.client.fullName} — ${ar ? b.service.nameAr : b.service.nameEn} — ${t.status[b.status]}`}
-      className={cn("focus-ring-inset absolute overflow-hidden rounded-md text-start transition-shadow hover:shadow-[var(--shadow-pop)]", selected && "ring-2 ring-ink ring-offset-1")}
+      className={cn("focus-ring-inset absolute overflow-hidden rounded-md text-start transition-shadow hover:shadow-[var(--shadow-pop)]", selected && "ring-2 ring-ink ring-offset-1 ring-offset-paper")}
       style={{ top: blockTop, height: blockHeight, insetInlineStart: `calc(${(col / cols) * 100}% + 2px)`, width: `calc(${100 / cols}% - 4px)` }}
     >
       <span className={cn("absolute inset-x-0 top-0", b.travelMin > 0 ? "hatch bg-brass-soft" : "hatch-plum bg-plum-soft")} style={{ height: before }} />
       <span
         className={cn(
           "absolute inset-x-0 flex flex-col gap-0.5 overflow-hidden px-2 py-1",
-          pending ? "border-2 border-dashed border-warn bg-warn-soft text-ink" : b.status === "COMPLETED" ? "bg-ok text-white" : b.status === "IN_PROGRESS" ? "bg-info text-white" : "bg-plum text-white",
+          pending
+            ? "border-2 border-dashed border-warn bg-warn-soft text-ink"
+            : cn(
+                "text-on-event ring-1 ring-event-edge/40 ring-inset",
+                b.status === "COMPLETED" ? "bg-event-done" : b.status === "IN_PROGRESS" ? "bg-event-live" : "bg-event",
+              ),
         )}
         style={{ top: before, height: Math.max(16, service) }}
       >
@@ -365,7 +370,7 @@ function DayGrid({
                   className="hatch-grey absolute inset-x-1 rounded-md border border-line-strong bg-paper-2 px-2 py-1 text-xs font-semibold text-ink-2"
                   style={{ top: (Math.max(gridStart, minuteOf(blk.startsAt)) - gridStart) * PX_PER_MIN, height: (Math.min(gridEnd, minuteOf(blk.endsAt) || gridEnd) - Math.max(gridStart, minuteOf(blk.startsAt))) * PX_PER_MIN }}
                 >
-                  {t.calendar.blocked} · {blk.reason}
+                  {t.calendar.blocked} · <bdi>{blk.reason}</bdi>
                 </div>
               ))}
               {laneParticipants.map((p) => (
@@ -443,7 +448,7 @@ function WeekGrid({
                   className="hatch-grey absolute inset-x-0.5 rounded border border-line-strong bg-paper-2 px-1 text-[0.65rem] font-semibold text-ink-2"
                   style={{ top: (Math.max(gridStart, minuteOf(blk.startsAt)) - gridStart) * PX_PER_MIN, height: (Math.min(gridEnd, minuteOf(blk.endsAt) || gridEnd) - Math.max(gridStart, minuteOf(blk.startsAt))) * PX_PER_MIN }}
                 >
-                  {blk.reason}
+                  <bdi>{blk.reason}</bdi>
                 </div>
               ))}
               {laid.map(({ b, col, cols }) => (
@@ -494,7 +499,7 @@ function Agenda({
                   {blocks.map((blk) => (
                     <li key={blk.id} className="hatch-grey flex items-center gap-3 bg-paper-2 px-4 py-2.5 text-sm text-ink-2">
                       <span className="tabular w-[4.6rem] font-semibold"><bdi>{formatTime(blk.startsAt, lang)}</bdi></span>
-                      {t.calendar.blocked} · {blk.reason}
+                      {t.calendar.blocked} · <bdi>{blk.reason}</bdi>
                     </li>
                   ))}
                   {items.map((b) => (

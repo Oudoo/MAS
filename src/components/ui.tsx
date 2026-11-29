@@ -113,7 +113,7 @@ export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize
     size === "sm" && "min-h-9 px-3.5 text-sm",
     size === "md" && "min-h-11 px-5 text-sm",
     size === "lg" && "min-h-12 px-6 text-base",
-    variant === "primary" && "bg-plum text-white hover:bg-plum-ink",
+    variant === "primary" && "bg-plum text-paper hover:bg-plum-ink",
     variant === "secondary" && "border border-line-strong bg-card text-ink hover:border-plum hover:text-plum",
     variant === "ghost" && "text-plum hover:bg-plum-soft",
     variant === "quiet" && "text-ink-2 hover:bg-paper-2",
@@ -143,7 +143,7 @@ export function EmptyState({ children, className }: { children: ReactNode; class
 
 export function DemoBadge({ label, className }: { label: string; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center rounded-full border border-brass/50 bg-brass-soft px-2 py-0.5 text-[0.7rem] font-semibold text-brass-ink", className)}>
+    <span data-demo-marker className={cn("inline-flex items-center rounded-full border border-brass/50 bg-brass-soft px-2 py-0.5 text-[0.7rem] font-semibold text-brass-ink", className)}>
       {label}
     </span>
   );
@@ -188,7 +188,7 @@ export function Field({
 
 /** Input styling without a width, for fixed-width controls. */
 export const inputBaseClass =
-  "min-h-11 rounded-xl border border-line-strong bg-white px-3 text-[0.95rem] text-ink placeholder:text-muted/70 focus:border-plum focus:outline-none focus-visible:outline-2 focus-visible:outline-plum disabled:bg-paper-2 disabled:text-muted aria-[invalid=true]:border-danger";
+  "min-h-11 rounded-xl border border-field-line bg-field px-3 text-[0.95rem] text-ink placeholder:text-muted/70 focus:border-plum focus:outline-none focus-visible:outline-2 focus-visible:outline-plum disabled:bg-paper-2 disabled:text-muted aria-[invalid=true]:border-danger";
 
 export const inputClass = `${inputBaseClass} w-full`;
 
