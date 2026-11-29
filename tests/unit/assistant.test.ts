@@ -1,0 +1,112 @@
+import { describe, expect, it } from "vitest";
+import { detectIntents, detectLanguage, detectServiceCategory, extractDate, extractPartySize, extractTime, matchZone, normalizeText } from "@/server/assistant/parse";
+import { SimulatedReplyProvider } from "@/server/assistant/simulated";
+import type { GroundingContext } from "@/server/assistant/types";
+
+const TODAY = "2026-11-29"; // Sunday
+
+describe("inquiry parsing", () => {
+  it("detects language and normalises Arabic", () => {
+    expect(detectLanguage("Are you free?")).toBe("en");
+    expect(detectLanguage("حضرتك متاح؟")).toBe("ar");
+    expect(normalizeText("العروسة ٤ بنات")).toBe("العروسه 4 بنات");
+  });
+
+  it("reads relative and explicit dates, flagging ambiguity", () => {
+    expect(extractDate("Are you available next Thursday?", TODAY).dateKey).toBe("2026-12-03");
+    expect(extractDate("الخميس الجاي", TODAY).dateKey).toBe("2026-12-03");
+    expect(extractDate("tomorrow evening", TODAY).dateKey).toBe("2026-11-30");
+    expect(extractDate("بعد بكرة", TODAY).dateKey).toBe("2026-12-01");
+    expect(extractDate("on 12 December", TODAY).dateKey).toBe("2026-12-12");
+    expect(extractDate("January 5th", TODAY).dateKey).toBe("2027-01-05");
+    const numeric = extractDate("is 5/12 free?", TODAY);
+    expect(numeric.dateKey).toBe("2026-12-05");
+    expect(numeric.ambiguous).toBe("NUMERIC_ORDER");
+    expect(extractDate("sometime next week", TODAY).ambiguous).toBe("WEEK_ONLY");
+    expect(extractDate("how much is it", TODAY).dateKey).toBeUndefined();
+  });
+
+  it("extracts party sizes, services, zones and times", () => {
+    expect(extractPartySize("Can you handle a bridal party of four?").size).toBe(4);
+    expect(extractPartySize("me and 3 bridesmaids").size).toBe(4);
+    expect(extractPartySize("احنا ٤ بنات").size).toBe(4);
+    expect(extractPartySize("4 بنات معايا").size).toBe(5);
+    expect(detectServiceCategory("bridal trial please")).toBe("TRIAL");
+    expect(detectServiceCategory("سعر مكياج العروسة")).toBe("BRIDAL");
+    expect(matchZone("can you come to New Cairo?", [{ slug: "new-cairo", nameEn: "New Cairo", nameAr: "" }])?.slug).toBe("new-cairo");
+    expect(extractTime("ready by 7").ambiguous).toBe(true);
+    expect(extractTime("ready by 7 pm").ambiguous).toBe(false);
+    expect(detectIntents("What deposit do I need?")).toContain("DEPOSIT");
+    expect(detectIntents("do you do hair?")).toContain("UNSUPPORTED");
+  });
+});
+
+function fakeContext(open: boolean): GroundingContext {
+  return {
+    now: new Date("2026-11-29T08:00:00Z"),
+    todayKey: TODAY,
+    business: {
+      nameEn: "Sheko",
+      nameAr: "شيكو",
+      areaEn: "Maadi",
+      areaAr: "المعادي",
+      depositPercent: 25,
+      depositPolicyEn: "",
+      depositPolicyAr: "",
+      cancellationPolicyEn: "Cancel 14 days ahead for a refund.",
+      cancellationPolicyAr: "الإلغاء قبلها بـ١٤ يوم.",
+      balancePolicyEn: "Balance due on the day.",
+      balancePolicyAr: "الباقي يوم المناسبة.",
+      maxPartySize: 6,
+      minNoticeHours: 24,
+      isDemo: true,
+    },
+    services: [
+      { id: "b", slug: "bridal", category: "BRIDAL", nameEn: "Bridal makeup", nameAr: "مكياج عروسة", priceMinor: 800_000, priceType: "FIXED", guestPriceMinor: 120_000, durationMin: 120, guestDurationMin: 45, allowsStudio: true, allowsMobile: true, supportsParty: true },
+      { id: "s", slug: "soiree", category: "SOIREE", nameEn: "Soirée makeup", nameAr: "مكياج سواريه", priceMinor: 250_000, priceType: "FIXED", guestPriceMinor: null, durationMin: 60, guestDurationMin: null, allowsStudio: true, allowsMobile: true, supportsParty: false },
+    ],
+    zones: [],
+    team: { leadName: "Sheko", leadNameAr: "شيكو", assistantCount: 1 },
+    availability: async (dateKey) => ({
+      dateKey,
+      status: open ? "OPEN" : "FULL",
+      starts: open ? [new Date("2026-12-03T08:00:00Z"), new Date("2026-12-03T12:00:00Z")] : [],
+    }),
+    nextOpenDays: async () => ["2026-12-04", "2026-12-05"],
+  };
+}
+
+describe("simulated reply provider", () => {
+  const provider = new SimulatedReplyProvider();
+
+  it("prices a bridal party from configured rates", async () => {
+    const d = await provider.generate("Can you handle a bridal party of four?", "auto", fakeContext(true));
+    expect(d.text).toContain("EGP 8,000 + 3 × EGP 1,200 = EGP 11,600");
+    expect(d.clarifications.join(" ")).toMatch(/wedding date/);
+  });
+
+  it("prices a group for a per-person service without the bridal-party rate", async () => {
+    const d = await provider.generate("ممكن تيجي التجمع؟ احنا ٤ بنات عايزين مكياج سواريه", "auto", fakeContext(true));
+    expect(d.text).toContain("10,000 ج.م");
+    expect(d.text).not.toContain("1,200");
+  });
+
+  it("offers alternatives when the day is full instead of claiming availability", async () => {
+    const d = await provider.generate("Are you available next Thursday?", "auto", fakeContext(false));
+    expect(d.text).toMatch(/fully booked/);
+    expect(d.text).not.toMatch(/I'm available/);
+  });
+
+  it("does not quote a trial when no trial service is configured", async () => {
+    const d = await provider.generate("Can I book a trial?", "auto", fakeContext(true));
+    expect(d.text).not.toMatch(/trial is EGP/);
+    expect(d.guardrails.join(" ")).toMatch(/No trial service/);
+  });
+
+  it("writes Arabic replies in Sheko's masculine first person", async () => {
+    const d = await provider.generate("حضرتك متاح يوم الخميس الجاي؟", "auto", fakeContext(true));
+    expect(d.language).toBe("ar");
+    expect(d.text).toContain("أنا متاح");
+    expect(d.text).toContain("حضرتك");
+  });
+});

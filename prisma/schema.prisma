@@ -1,0 +1,448 @@
+// Makeup Artist Management System (MAS) — demo data model.
+// Money is stored as integer minor units (piastres, 1 EGP = 100).
+// Instants are stored as timestamptz (UTC); the business timezone is Africa/Cairo.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Settings & catalog ─────────────────────────────
+
+model BusinessSettings {
+  id                   String   @id @default("default")
+  displayName          String
+  displayNameAr        String
+  taglineEn            String
+  taglineAr            String
+  studioAreaEn         String
+  studioAreaAr         String
+  studioAddressEn      String
+  studioAddressAr      String
+  timezone             String   @default("Africa/Cairo")
+  currency             String   @default("EGP")
+  defaultLanguage      String   @default("en")
+  slotIntervalMin      Int      @default(30)
+  minNoticeHours       Int      @default(24)
+  bookingHorizonDays   Int      @default(90)
+  partyChangeoverMin   Int      @default(10)
+  partyFinalBufferMin  Int      @default(15)
+  maxPartySize         Int      @default(6)
+  depositPercent       Int      @default(25)
+  depositPolicyEn      String
+  depositPolicyAr      String
+  cancellationPolicyEn String
+  cancellationPolicyAr String
+  balancePolicyEn      String
+  balancePolicyAr      String
+  nextBookingNumber    Int      @default(1001)
+  demoBaseline         String
+  isDemo               Boolean  @default(true)
+  updatedAt            DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model WorkingHours {
+  weekday  Int     @id // 0 = Sunday … 6 = Saturday (Cairo local)
+  isOpen   Boolean
+  openMin  Int // minutes after local midnight
+  closeMin Int
+}
+
+enum ServiceCategory {
+  BRIDAL
+  ENGAGEMENT
+  SOIREE
+  TRIAL
+  LESSON
+  GUEST
+  EDITORIAL
+}
+
+enum PriceType {
+  FIXED
+  FROM
+  QUOTE
+}
+
+model Service {
+  id               String          @id @default(cuid())
+  slug             String          @unique
+  category         ServiceCategory
+  nameEn           String
+  nameAr           String
+  descriptionEn    String
+  descriptionAr    String
+  durationMin      Int
+  prepMin          Int
+  cleanupMin       Int
+  priceMinor       Int
+  priceType        PriceType       @default(FIXED)
+  guestPriceMinor  Int?
+  guestDurationMin Int?
+  allowsStudio     Boolean         @default(true)
+  allowsMobile     Boolean         @default(true)
+  supportsParty    Boolean         @default(false)
+  requiresReadyBy  Boolean         @default(false)
+  isPublic         Boolean         @default(true)
+  isActive         Boolean         @default(true)
+  sortOrder        Int             @default(0)
+  bookings         Booking[]
+  participants     Participant[]
+}
+
+model TravelZone {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  nameEn        String
+  nameAr        String
+  travelMin     Int // one-way estimate from the studio
+  feeMinor      Int
+  requiresQuote Boolean   @default(false)
+  isActive      Boolean   @default(true)
+  sortOrder     Int       @default(0)
+  bookings      Booking[]
+}
+
+enum ResourceKind {
+  ARTIST
+  ASSISTANT
+}
+
+model Resource {
+  id           String              @id @default(cuid())
+  slug         String              @unique
+  name         String
+  nameAr       String
+  kind         ResourceKind
+  isLead       Boolean             @default(false)
+  isActive     Boolean             @default(true)
+  colorToken   String              @default("plum")
+  sortOrder    Int                 @default(0)
+  // Row is locked (SELECT … FOR UPDATE) and bumped by every confirming/rescheduling transaction.
+  scheduleRev  Int                 @default(0)
+  bookings     Booking[]
+  participants Participant[]
+  blocks       AvailabilityBlock[]
+}
+
+enum BlockKind {
+  TIME_OFF
+  PERSONAL
+}
+
+model AvailabilityBlock {
+  id         String    @id @default(cuid())
+  resourceId String?
+  resource   Resource? @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  startsAt   DateTime  @db.Timestamptz(3)
+  endsAt     DateTime  @db.Timestamptz(3)
+  kind       BlockKind @default(PERSONAL)
+  reason     String
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([startsAt])
+}
+
+// ───────────────────────────── Clients & looks ─────────────────────────────
+
+model Client {
+  id                String    @id @default(cuid())
+  fullName          String
+  phone             String // normalised E.164, e.g. +201001234567 (shared phones allowed)
+  email             String?
+  preferredLanguage String    @default("ar")
+  source            String?
+  skinType          String?
+  skinNotes         String?
+  preferences       String?
+  privateNotes      String?
+  isDemo            Boolean   @default(true)
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @db.Timestamptz(3)
+  bookings          Booking[]
+  looks             Look[]
+
+  @@index([phone])
+}
+
+model Look {
+  id            String        @id @default(cuid())
+  clientId      String
+  client        Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  bookingId     String?
+  booking       Booking?      @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  title         String
+  occasion      String?
+  lookDate      DateTime      @db.Timestamptz(3)
+  version       Int           @default(1)
+  isTrial       Boolean       @default(false)
+  approved      Boolean       @default(false)
+  finish        String?
+  coverage      String?
+  skinPrep      String?
+  lipShade      String?
+  trialFeedback String?
+  adjustments   String?
+  privateNotes  String?
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
+  products      LookProduct[]
+
+  @@index([clientId, lookDate])
+}
+
+model LookProduct {
+  id        String  @id @default(cuid())
+  lookId    String
+  look      Look    @relation(fields: [lookId], references: [id], onDelete: Cascade)
+  area      String // BASE, CONCEALER, POWDER, CHEEKS, EYES, LASHES, BROWS, LIPS, SETTING, OTHER
+  product   String
+  shade     String?
+  note      String?
+  sortOrder Int     @default(0)
+}
+
+// ───────────────────────────── Bookings ─────────────────────────────
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum LocationType {
+  STUDIO
+  MOBILE
+}
+
+enum BookingSource {
+  PUBLIC_FORM
+  WHATSAPP
+  INSTAGRAM
+  PHONE
+  REFERRAL
+  WALK_IN
+}
+
+model Booking {
+  id                   String         @id @default(cuid())
+  reference            String         @unique
+  // Unguessable token for the customer confirmation link (references are sequential).
+  publicToken          String         @unique
+  status               BookingStatus  @default(PENDING)
+  clientId             String
+  client               Client         @relation(fields: [clientId], references: [id])
+  serviceId            String
+  service              Service        @relation(fields: [serviceId], references: [id])
+  resourceId           String
+  resource             Resource       @relation(fields: [resourceId], references: [id])
+  startsAt             DateTime       @db.Timestamptz(3) // service start
+  endsAt               DateTime       @db.Timestamptz(3) // service end
+  blockStartsAt        DateTime       @db.Timestamptz(3) // occupied from (travel + setup before)
+  blockEndsAt          DateTime       @db.Timestamptz(3) // occupied until (cleanup + travel after)
+  prepMin              Int
+  cleanupMin           Int
+  travelMin            Int
+  serviceMin           Int
+  locationType         LocationType
+  travelZoneId         String?
+  travelZone           TravelZone?    @relation(fields: [travelZoneId], references: [id])
+  address              String?
+  readyBy              DateTime?      @db.Timestamptz(3)
+  partySize            Int            @default(1)
+  notes                String?
+  internalNotes        String?
+  source               BookingSource  @default(PUBLIC_FORM)
+  servicePriceMinor    Int
+  guestsPriceMinor     Int            @default(0)
+  travelFeeMinor       Int            @default(0)
+  quotedTotalMinor     Int
+  agreedPriceMinor     Int?
+  depositRequiredMinor Int
+  priceNeedsQuote      Boolean        @default(false)
+  confirmedAt          DateTime?      @db.Timestamptz(3)
+  startedAt            DateTime?      @db.Timestamptz(3)
+  completedAt          DateTime?      @db.Timestamptz(3)
+  cancelledAt          DateTime?      @db.Timestamptz(3)
+  cancelReason         String?
+  version              Int            @default(0)
+  createdAt            DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime       @updatedAt @db.Timestamptz(3)
+  events               BookingEvent[]
+  payments             Payment[]
+  expenses             Expense[]
+  looks                Look[]
+  bridalEvent          BridalEvent?
+
+  @@index([status, blockStartsAt])
+  @@index([resourceId, blockStartsAt])
+  @@index([clientId])
+}
+
+model BookingEvent {
+  id         String   @id @default(cuid())
+  bookingId  String
+  booking    Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  type       String // CREATED, CONFIRMED, RESCHEDULED, STARTED, COMPLETED, CANCELLED, PRICE_AGREED, PAYMENT, REFUND, EXPENSE, NOTE, SCHEDULE
+  fromStatus String?
+  toStatus   String?
+  message    String
+  dataJson   String?
+  actor      String
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([bookingId, createdAt])
+}
+
+// ───────────────────────────── Money ─────────────────────────────
+
+enum PaymentKind {
+  DEPOSIT
+  PAYMENT
+  REFUND
+}
+
+enum PaymentMethod {
+  CASH
+  INSTAPAY
+  BANK_TRANSFER
+  WALLET
+  CARD
+}
+
+model Payment {
+  id          String        @id @default(cuid())
+  bookingId   String
+  booking     Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  kind        PaymentKind
+  amountMinor Int // always positive; REFUND entries reduce net collected
+  method      PaymentMethod
+  reference   String?
+  note        String?
+  receivedAt  DateTime      @db.Timestamptz(3)
+  refundOfId  String?
+  refundOf    Payment?      @relation("RefundLink", fields: [refundOfId], references: [id])
+  refunds     Payment[]     @relation("RefundLink")
+  createdBy   String
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([bookingId])
+  @@index([receivedAt])
+}
+
+enum ExpenseCategory {
+  ASSISTANT
+  TRAVEL
+  PRODUCTS
+  LASHES
+  EQUIPMENT
+  OTHER
+}
+
+model Expense {
+  id          String          @id @default(cuid())
+  bookingId   String
+  booking     Booking         @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  category    ExpenseCategory
+  amountMinor Int
+  description String
+  incurredAt  DateTime        @db.Timestamptz(3)
+  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
+
+  @@index([bookingId])
+}
+
+// ───────────────────────────── Bridal parties ─────────────────────────────
+
+model BridalEvent {
+  id             String        @id @default(cuid())
+  bookingId      String        @unique
+  booking        Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  title          String
+  venue          String
+  readyBy        DateTime      @db.Timestamptz(3) // e.g. photographer call time
+  changeoverMin  Int           @default(10)
+  finalBufferMin Int           @default(15)
+  notes          String?
+  updatedAt      DateTime      @updatedAt @db.Timestamptz(3)
+  participants   Participant[]
+}
+
+enum PartyRole {
+  BRIDE
+  MOTHER_OF_BRIDE
+  BRIDESMAID
+  OTHER
+}
+
+enum PrepStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  READY
+}
+
+model Participant {
+  id          String      @id @default(cuid())
+  eventId     String
+  event       BridalEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name        String
+  role        PartyRole
+  serviceId   String
+  service     Service     @relation(fields: [serviceId], references: [id])
+  durationMin Int
+  resourceId  String
+  resource    Resource    @relation(fields: [resourceId], references: [id])
+  startsAt    DateTime    @db.Timestamptz(3)
+  prepStatus  PrepStatus  @default(NOT_STARTED)
+  notes       String?
+  sortOrder   Int         @default(0)
+}
+
+// ───────────────────────────── Communications ─────────────────────────────
+
+model SampleInquiry {
+  id        String @id
+  label     String
+  text      String
+  language  String
+  sortOrder Int    @default(0)
+}
+
+model CommunicationDraft {
+  id            String   @id @default(cuid())
+  inquiry       String
+  language      String
+  provider      String
+  intentsJson   String
+  sourcesJson   String
+  generatedText String
+  finalText     String
+  status        String   @default("GENERATED") // GENERATED, EDITED, COPIED
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+}
+
+// ───────────────────────────── Access ─────────────────────────────
+
+model User {
+  id           String    @id
+  name         String
+  role         String // OWNER
+  passcodeHash String
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  sessions     Session[]
+}
+
+model Session {
+  id        String   @id // SHA-256 of the opaque cookie token
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}

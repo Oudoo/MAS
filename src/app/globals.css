@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+/*
+ * Sheko — provisional identity (to be confirmed):
+ * warm paper, primary ink, deep plum, muted brass. Colour is used sparingly:
+ * plum for primary actions and confirmed state, brass for the appointment-book
+ * rules and highlights. Text colours meet WCAG AA on paper.
+ */
+@theme {
+  --color-paper: #faf7f2;
+  --color-paper-2: #f3eee6;
+  --color-card: #fffdfa;
+  --color-ink: #241e20;
+  --color-ink-2: #4a4044;
+  --color-muted: #6c6064;
+  --color-line: #e6ddd2;
+  --color-line-strong: #cdbfb0;
+  --color-plum: #69384a;
+  --color-plum-ink: #4f2737;
+  --color-plum-soft: #f2e7eb;
+  --color-brass: #af845e;
+  --color-brass-ink: #7a5735;
+  --color-brass-soft: #f6eee5;
+  --color-ok: #2e6a4e;
+  --color-ok-soft: #e5f1ea;
+  --color-warn: #8a5a12;
+  --color-warn-soft: #fbf0dc;
+  --color-danger: #a3342f;
+  --color-danger-soft: #f9e5e3;
+  --color-info: #2b5a70;
+  --color-info-soft: #e4eff4;
+
+  --font-sans: "DM Sans Variable", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Serif", "Noto Naskh Arabic Variable", Georgia, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --radius-card: 14px;
+  --shadow-card: 0 1px 0 rgb(36 30 32 / 0.04), 0 8px 24px -16px rgb(36 30 32 / 0.18);
+  --shadow-pop: 0 18px 48px -18px rgb(36 30 32 / 0.35);
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* Arabic: dedicated families and roomier line-height. */
+:lang(ar) {
+  --font-sans: "IBM Plex Sans Arabic", "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Noto Naskh Arabic Variable", "Instrument Serif", Georgia, serif;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--color-paper);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01" on;
+  line-height: 1.5;
+  min-height: 100dvh;
+}
+
+:lang(ar) body {
+  line-height: 1.7;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+:lang(ar) .font-display {
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+
+/* Small-caps eyebrow — tracking only for Latin script. */
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-brass-ink);
+}
+
+:lang(ar) .eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.8125rem;
+}
+
+/* Numbers, money, phone numbers and references keep stable widths. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visible, consistent focus for keyboard users. */
+:focus-visible {
+  outline: 2px solid var(--color-plum);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.focus-ring-inset:focus-visible {
+  outline-offset: -2px;
+}
+
+::selection {
+  background: var(--color-plum-soft);
+}
+
+/* Appointment-book page: faint ruled lines with a brass margin rule. */
+.book-page {
+  background-color: var(--color-card);
+  background-image:
+    linear-gradient(to right, transparent 0 calc(2.75rem - 1px), rgb(175 132 94 / 0.45) calc(2.75rem - 1px) 2.75rem, transparent 2.75rem),
+    repeating-linear-gradient(to bottom, transparent 0 2.75rem, var(--color-line) 2.75rem calc(2.75rem + 1px));
+}
+
+[dir="rtl"] .book-page {
+  background-image:
+    linear-gradient(to left, transparent 0 calc(2.75rem - 1px), rgb(175 132 94 / 0.45) calc(2.75rem - 1px) 2.75rem, transparent 2.75rem),
+    repeating-linear-gradient(to bottom, transparent 0 2.75rem, var(--color-line) 2.75rem calc(2.75rem + 1px));
+}
+
+/* Travel / setup buffers on calendar blocks and timing strips. */
+.hatch {
+  background-image: repeating-linear-gradient(135deg, rgb(175 132 94 / 0.28) 0 6px, transparent 6px 12px);
+}
+
+.hatch-plum {
+  background-image: repeating-linear-gradient(135deg, rgb(105 56 74 / 0.18) 0 6px, transparent 6px 12px);
+}
+
+.hatch-grey {
+  background-image: repeating-linear-gradient(135deg, rgb(108 96 100 / 0.22) 0 5px, transparent 5px 10px);
+}
+
+/* Timing strip draws in segment by segment when a slot is chosen. */
+@keyframes segment-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.segment-in {
+  transform-origin: left center;
+  animation: segment-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+[dir="rtl"] .segment-in {
+  transform-origin: right center;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise-in {
+  animation: rise-in 260ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Native form controls inherit the palette. */
+input,
+select,
+textarea {
+  accent-color: var(--color-plum);
+}
+
+/* Hide scrollbars on horizontal pickers while keeping them scrollable. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+ * Grid items default to min-width:auto, which lets wide content (a scrolling
+ * date strip, a data table) stretch the whole column on phones. Let every
+ * grid child shrink; scrolling regions then scroll inside their own box.
+ */
+.grid > * {
+  min-width: 0;
+}
