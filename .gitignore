@@ -27,3 +27,7 @@ blob-report/
 *.pem
 npm-debug.log*
 *.tsbuildinfo
+
+# brochure build output and privately supplied photos (not for the repository)
+docs/brochure/build/
+docs/brochure/private/

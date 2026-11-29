@@ -86,3 +86,27 @@ Issues found and fixed during verification: grid children overflowing at 390/375
 - Arabic copy is draft Egyptian Arabic written for the demo and needs native review, particularly the assistant phrasing.
 - Fixture client names are Latin-script; synthetic.
 - See `docs/PEL_STATE.md` §7 for functional limitations (single owner account, pending requests do not hold capacity, studio↔venue travel model, no add/remove participant UI, no rate limiting, etc.).
+
+## 7. Follow-up re-run (night mode, fixes, brochure pipeline)
+
+Run on the follow-up commits on top of `3b3ce1b` (branch `ccr-4febb8cd-5v0sx1`, draft PR into `main`), same environment.
+
+| # | Command | Exit | Result |
+|---|---|---|---|
+| 1 | `npm run lint` | 0 | 0 errors, 0 warnings (now including `scripts/brochure/`) |
+| 2 | `npm run typecheck` | 0 | No errors |
+| 3 | `npm test` | 0 | **6 files, 73 tests passed** (unit 41 · integration 32); `assistant` now 11 |
+| 4 | `npm run build` | 0 | Production build OK |
+| 5 | `npx playwright test` | 0 | **19 passed** in 22.3 s: `desktop-1440` 13 (adds `theme.spec.ts` ×2), `mobile-390` 2, `mobile-375` 2, `arabic-375` 2 |
+| 6 | `npm audit` | 1 | Unchanged: the same 3 "high" findings (`effect` via Prisma); the new dev dependencies add none |
+| 7 | `npm run brochure:capture` + `npm run brochure:build` | 0 | 20 screenshots; 10-page A4 PDF, 4.0 MB; fonts embedded (Roboto, Cairo, Instrument Serif); tagged; 10 bookmarks; contents links to pages 3–10; `tel:` link |
+
+Not re-run: `verify:restart` and the clean-clone install (persistence and setup are untouched by these changes).
+
+Issues found while capturing the brochure, all fixed and covered by tests:
+
+- **Phone overflow from the timing strip.** With a ready-by time, the centred "Ready by" label pushed the booking page 16 px past a 390 px screen, in English and Arabic. The label now extends back over the strip near either end. The overflow check compared `scrollWidth` with `window.innerWidth`, which grows with overflowing content under mobile emulation, so the suite could not see it; it now compares with the device width, and the 390 px and Arabic flows book bridal with a ready-by time.
+- **English assistant notes in the Arabic workspace.** "Information used" and guardrails were always English. They now follow the interface language (unit test + Arabic e2e assertion).
+- **Reordered English notes inside Arabic pages** (e.g. ".available from 11:30 am", a venue's dash moving to the front). Typed text is isolated with `<bdi>`.
+
+Night mode was checked visually in both languages on desktop and phone (the brochure's night-mode screenshots) and by `theme.spec.ts`: the switch applies instantly, survives reloads and sign-in, and the device preference applies when no choice is stored.
