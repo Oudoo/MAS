@@ -125,3 +125,10 @@ Database moved from PostgreSQL to MySQL/MariaDB so the demo runs on Hostinger's 
 | 6 | `next build --webpack` | 0 | 22 s locally; used on Hostinger after Turbopack's build stalled there |
 
 The PostgreSQL exclusion-constraint test is replaced by a burst test (four simultaneous confirmations of one slot → exactly one confirmed) and a CHECK-constraint test.
+
+Deployment to Hostinger (Business plan, eagleeyeco.ae account) on a free subdomain, https://gifted-darkred-grouse-45.hostingersite.com:
+
+- Hostinger Node.js web app, Node 22, `build:hostinger` (migrate → seed → `next build --webpack`); database `u861666134_shekomas` created by Hostinger's website-database setup, which writes `DATABASE_URL` into the app environment.
+- The first build (Turbopack) stalled at "Creating an optimized production build" until Hostinger timed it out; the webpack build completed in 38 s and was published.
+- Live check (Playwright): `/`, `/book`, `/login` 200; `/app/*` redirects to login when signed out; sign-in with the owner passcode; Today, Calendar, Bookings, client record, bridal plan, Finances, Settings all 200; assistant draft generated; Arabic + night mode render; no page errors or 5xx.
+- Environment: `DEMO_OWNER_PASSCODE` (not the local `sheko-demo`; held by Oudo), `HIDE_DEMO_PASSCODE=true`, `COOKIE_SECURE=true`, `ASSISTANT_PROVIDER=simulated`, plus the database variables.

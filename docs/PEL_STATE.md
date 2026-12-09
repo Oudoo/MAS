@@ -7,7 +7,7 @@
 | Orchestrator | ChatGPT (PEL) on behalf of Oudo / PDX |
 | Implementation | Claude (coding agent) |
 | Repository | https://github.com/Oudoo/MAS · branch `ccr-4febb8cd-5v0sx1` |
-| Phase | **Functional client demo — implemented and verified locally; night mode and a bilingual client brochure added; ready for independent review** |
+| Phase | **Functional client demo — live on Hostinger (https://gifted-darkred-grouse-45.hostingersite.com, MySQL); night mode and a bilingual client brochure added; ready for independent review** |
 | Updated | 29 November 2026 |
 
 ## 1. Candidate identity

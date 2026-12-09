@@ -123,3 +123,10 @@ Browser: Chromium 1243 (Playwright 1.63.0) at 1440 × 900, 390 × 844 and 375 ×
 - **Fixes found while capturing the brochure** (QA report §7): the timing-strip "Ready by" label pushed phone layouts 16 px past the screen, and the e2e overflow check could not see it under mobile emulation (both fixed); the assistant's notes were English-only in the Arabic workspace (now follow the interface language, D19); English notes were reordered inside Arabic pages (typed text now isolated, D20).
 - **Client brochure.** `npm run brochure:capture` + `npm run brochure:build` produce a 10-page bilingual A4 PDF from the running app (Roboto/Cairo, both embedded). Portfolio photos, screenshots and the PDF stay out of git (`docs/brochure/README.md`, D21). The PDF was delivered to Oudo directly.
 - **Verification:** lint 0 · typecheck clean · Vitest 73/73 · build OK · Playwright 19/19 · `npm audit` unchanged.
+
+## 14. Live on Hostinger (9 December 2026)
+
+- Moved to MySQL/MariaDB (D22) and deployed as a Hostinger Node.js web app on the eagleeyeco.ae Business plan: https://gifted-darkred-grouse-45.hostingersite.com (free subdomain; a custom domain can be attached in hPanel).
+- Owner sign-in uses a new passcode (hint hidden); Oudo holds it. The demo data is seeded at each build and anchored to that day.
+- Details and live checks: `docs/QA_REPORT.md` §8.
+
