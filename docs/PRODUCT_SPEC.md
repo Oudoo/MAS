@@ -11,7 +11,7 @@ Show Sheko, with his own (provisional) brand, how one connected system can repla
 | Role | Access in this demo |
 |---|---|
 | Public customer | Landing page, services/prices/areas, live bookable start times, booking request, tokenised confirmation page. Sees no other customer's data. |
-| Owner (Sheko) | Everything under `/app`. Signs in with the demo passcode; the session is a random token stored hashed in PostgreSQL. Every page and server action re-checks the session on the server. |
+| Owner (Sheko) | Everything under `/app`. Signs in with the demo passcode; the session is a random token stored hashed in the database. Every page and server action re-checks the session on the server. |
 | Assistant | A **scheduling resource** ("Nour (assistant)") assignable to bridal-party participants. No login (future: OPS08/TEAM). |
 
 ## 3. Feature contract
@@ -31,7 +31,7 @@ Show Sheko, with his own (provisional) brand, how one connected system can repla
 ## 4. Business rules (deterministic)
 
 ### Time and money
-- Instants are stored as `timestamptz`; all calendar decisions use Africa/Cairo wall time (DST-aware).
+- Instants are stored as `DATETIME(3)` in UTC; all calendar decisions use Africa/Cairo wall time (DST-aware).
 - Money is integer piastres. Displayed as `EGP 8,000` (EN) / `8,000 ج.م` (AR) with Latin digits for legibility next to phone numbers and references.
 
 ### Occupied interval
@@ -50,9 +50,9 @@ A start is offered only if the whole occupied interval lies inside working hours
 
 ### Capacity and concurrency
 - **Pending requests do not reserve capacity.** Only Confirmed and In-progress bookings occupy time; two customers may request the same slot, only one can be confirmed.
-- Confirming or rescheduling runs in one transaction that locks the artist's resource row (`SELECT … FOR UPDATE`), re-checks conflicts, then writes. A PostgreSQL **exclusion constraint** (`Booking_no_overlap_per_resource`, btree_gist on `tstzrange`) makes overlapping confirmed bookings impossible even if application code were bypassed.
+- Confirming, rescheduling and saving a bridal schedule each run in one READ COMMITTED transaction that locks the artist's resource row (`SELECT … FOR UPDATE`), re-checks conflicts, then writes. MySQL/MariaDB have no exclusion constraint, so this lock is the guarantee: concurrent confirmations queue, and the later one sees the earlier and is refused. Tests race two and four simultaneous confirmations of one slot and fail if the lock is removed. The demo seed checks its own fixtures for overlaps.
 - The owner may confirm inside the minimum notice period; past times, overlaps, blocks and outside-hours placements are refused with reasons and nearest alternatives. A missed ready-by is reported but does not block.
-- Cancellation releases capacity immediately (status leaves the constraint's scope); payments and history remain.
+- Cancellation releases capacity immediately (only Confirmed and In-progress bookings occupy time); payments and history remain.
 
 ### Lifecycle
 | From | Allowed to |
@@ -89,7 +89,7 @@ Suggestion: for the latest participant in error, try every artist and 5-minute s
 
 ## 5. Demo scope and boundaries
 
-In scope: everything in §3 as a local demo with persistent PostgreSQL data.
+In scope: everything in §3 as a demo with persistent MySQL/MariaDB data, run locally or on Hostinger.
 Out of scope (separate authorisation): deployment, live WhatsApp, payments, maps, production AI, real customer data, email/SMS.
 
 ## 6. Future roadmap

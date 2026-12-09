@@ -110,3 +110,18 @@ Issues found while capturing the brochure, all fixed and covered by tests:
 - **Reordered English notes inside Arabic pages** (e.g. ".available from 11:30 am", a venue's dash moving to the front). Typed text is isolated with `<bdi>`.
 
 Night mode was checked visually in both languages on desktop and phone (the brochure's night-mode screenshots) and by `theme.spec.ts`: the switch applies instantly, survives reloads and sign-in, and the device preference applies when no choice is stored.
+
+## 8. MySQL / MariaDB port and Hostinger deployment (9 December 2026)
+
+Database moved from PostgreSQL to MySQL/MariaDB so the demo runs on Hostinger's Business web hosting (decision D22). Local runs on MariaDB 10.11.14:
+
+| # | Command | Exit | Result |
+|---|---|---|---|
+| 1 | `npm run lint` | 0 | 0 problems |
+| 2 | `npm run typecheck` | 0 | No errors |
+| 3 | `npm test` | 0 | **6 files, 74 tests passed**; migration applied to `mas_test` on MariaDB |
+| 4 | `npm run test:e2e` | 0 | **19 passed** (production build served against MariaDB) |
+| 5 | Race tests with the resource lock removed (experiment, reverted) | 1 | Both race tests fail (two confirmations of one slot succeed), proving the lock is what prevents double booking |
+| 6 | `next build --webpack` | 0 | 22 s locally; used on Hostinger after Turbopack's build stalled there |
+
+The PostgreSQL exclusion-constraint test is replaced by a burst test (four simultaneous confirmations of one slot → exactly one confirmed) and a CHECK-constraint test.

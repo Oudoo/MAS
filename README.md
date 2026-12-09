@@ -11,14 +11,14 @@ A working demonstration of a bespoke **Makeup Artist Management System** for She
 | Runtime | Node.js 22 LTS (tested 22.23.5; `>=20.9 <25`), npm 10 |
 | Web | Next.js 16.4.6 (App Router, Turbopack), React 19.3, TypeScript 5.9 (strict) |
 | Styling | Tailwind CSS 4.3, self-hosted fonts (DM Sans, Instrument Serif, IBM Plex Sans Arabic, Noto Naskh Arabic) |
-| Data | PostgreSQL 16 via Prisma ORM 7.10 (`@prisma/adapter-pg`) |
-| Tests | Vitest 5 (unit + integration on PostgreSQL), Playwright 1.63 (end-to-end) |
+| Data | MySQL / MariaDB (as on Hostinger) via Prisma ORM 7.10 (`@prisma/adapter-mariadb`) |
+| Tests | Vitest 5 (unit + integration on MariaDB), Playwright 1.63 (end-to-end) |
 
 Business timezone **Africa/Cairo**; currency **EGP** stored as integer piastres.
 
 ## Quick start
 
-Prerequisites: Node.js 22, npm 10, and PostgreSQL 16 (Docker is easiest).
+Prerequisites: Node.js 22, npm 10, and MariaDB 10.11+ or MySQL 8 (Docker is easiest).
 
 ```bash
 # 1. Database (local-only demo credentials; also creates the mas_test database)
@@ -41,7 +41,7 @@ npm start                # http://localhost:3000
 npm run dev
 ```
 
-Without Docker, create a PostgreSQL 16 role and two databases that match `.env` (`mas_demo` for the app, `mas_test` for the test suites), owned by a role that may create the trusted `btree_gist` extension (the database owner can, on PostgreSQL 13+).
+Without Docker, create a MariaDB/MySQL user and two `utf8mb4` databases that match `.env` (`mas_demo` for the app, `mas_test` for the test suites). `prisma migrate dev` also needs the user to be allowed to create a temporary shadow database.
 
 ## Demo access
 
@@ -80,7 +80,7 @@ The integration and end-to-end suites wipe and re-seed their database; they **re
 ## Project layout
 
 ```
-prisma/                 schema, init migration (includes hand-written exclusion & CHECK constraints), seed entry
+prisma/                 schema, init migration (includes hand-written CHECK constraints), seed entry
 src/app/(public)/       landing page, /book wizard, /booking/confirmation
 src/app/app/            owner workspace: today, calendar, bookings, clients, bridal, finances, assistant, settings
 src/app/api/            public availability + booking-request endpoints, owner JSON endpoint
@@ -88,7 +88,7 @@ src/server/domain/      business rules (pure: scheduling, finance, bridal) and D
 src/server/assistant/   reply-provider contract, deterministic simulated provider, grounding context
 src/server/actions/     owner server actions (every one re-checks the session)
 src/lib/                time (Africa/Cairo), money, phone, i18n dictionaries (en / ar)
-tests/                  unit, integration (PostgreSQL) and Playwright e2e suites
+tests/                  unit, integration (MariaDB) and Playwright e2e suites
 scripts/                demo reset, e2e preparation, restart check, brochure capture and build
 docs/                   PEL state, product & design specs, demo guide, QA report, handover, screenshots, brochure
 ```

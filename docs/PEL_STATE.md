@@ -18,7 +18,7 @@
 | Implementation revision | `5a1caa2` (verified: lint, typecheck, 71 Vitest, build, 17 Playwright, restart, clean install) |
 | Candidate revision | The documentation commit on top of `5a1caa2` (`3b3ce1b`, now also `main`) — reported in the handover message |
 | Follow-up revision | Night mode, fixes found while capturing the brochure, and the brochure pipeline — the commit on top of `3b3ce1b` that updates this row (draft PR into `main`) |
-| Runtime | Node.js 22 · Next.js 16.4.6 · React 19.3.1 · TypeScript 5.9.3 · Tailwind 4.3.5 · Prisma 7.10.1 · PostgreSQL 16 |
+| Runtime | Node.js 22 · Next.js 16.4.6 · React 19.3.1 · TypeScript 5.9.3 · Tailwind 4.3.5 · Prisma 7.10.1 · MySQL / MariaDB (MariaDB 10.11 locally) |
 
 ## 2. Scope (feature IDs)
 
@@ -40,10 +40,10 @@ Reconciliation with the 80-feature workbook: `docs/PRODUCT_SPEC.md` §7.
 
 | # | Decision | Rationale |
 |---|---|---|
-| D1 | **PostgreSQL** instead of the brief's SQLite | Requested by Oudo during the session ("Postgres … whichever is better"). Gives row locks, `timestamptz`, and a DB-level exclusion constraint against double-booking. Docker compose provided for local use. |
+| D1 | ~~PostgreSQL~~ → **MySQL / MariaDB** (superseded 9 December 2026; see D22) | PostgreSQL was first chosen at Oudo's request ("Postgres … whichever is better"). Moved to MySQL so the demo can run on Hostinger's Business web hosting, which offers MySQL/MariaDB only. |
 | D2 | Prisma 7 with `@prisma/adapter-pg` (pure-JS driver) | Current Prisma major; no native modules to compile. |
 | D3 | Next.js 16 App Router without Cache Components; every route dynamic | All pages are per-request, cookie-dependent and DB-backed; simpler and correct for a demo. |
-| D4 | Hand-written SQL in the init migration: `btree_gist` exclusion constraint + CHECK constraints | Prisma cannot express them; drift check confirmed Prisma leaves them intact. |
+| D4 | Hand-written SQL in the init migration: CHECK constraints (the PostgreSQL exclusion constraint was removed with D22) | Prisma cannot express them. |
 | D5 | Pending requests do not reserve capacity | Matches "remains pending until the artist confirms"; confirmation is the serialisation point (resource row lock + constraint). |
 | D6 | Travel = one-way zone estimate counted before **and** after (studio↔venue) | Transparent and conservative without live maps; shown to customers and owner. |
 | D7 | Party window = max(bride, guests × guest duration) when an assistant exists | Deterministic, explainable rule; shown in the review panel and assistant replies. |
@@ -61,6 +61,7 @@ Reconciliation with the 80-feature workbook: `docs/PRODUCT_SPEC.md` §7.
 | D19 | The assistant's notes (information used, guardrails) follow Sheko's interface language; the reply follows the customer's | The notes are for Sheko; the parser now returns codes and the client's own words instead of English sentences. |
 | D20 | Typed text (notes, venues, addresses, look fields, block reasons) is isolated with `<bdi>` | English notes inside Arabic pages kept their punctuation in the wrong place. |
 | D21 | Client brochure generated from the running app (Playwright capture → HTML → Chromium PDF), Roboto/Cairo embedded; portfolio photos, screenshots and PDF are git-ignored | Reproducible and always in step with the product; supplied photos stay private. |
+| D22 | **MySQL / MariaDB on Hostinger** (Oudo's choice, 9 December 2026): `@prisma/adapter-mariadb`; double booking prevented by the resource row lock + re-check in READ COMMITTED transactions instead of an exclusion constraint | Hostinger Business offers MySQL only; Oudo chose porting over an external PostgreSQL. Race tests (2 and 4 simultaneous confirmations) prove the lock; they fail when it is removed. |
 
 ## 4. Implementation status
 

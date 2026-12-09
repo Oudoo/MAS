@@ -88,7 +88,7 @@ Browser: Chromium 1243 (Playwright 1.63.0) at 1440 × 900, 390 × 844 and 375 ×
 
 ## 8. Assumptions and deviations
 
-- **Deviation:** PostgreSQL 16 replaces SQLite, at Oudo's request during the session. A Docker compose file is included.
+- **Deviation:** PostgreSQL 16 replaced SQLite at Oudo's request; on 9 December 2026 the database moved to MySQL/MariaDB for Hostinger (see §14 and `docs/PEL_STATE.md` D22). A Docker compose file (MariaDB) is included.
 - Provisional business rules, all marked as demo: uniform hours 09:00–22:00; 24 h notice for online requests; 120-day horizon; 30-minute start grid; 25 % deposit rounded up to the pound; 14-day cancellation; balance due on the day; travel zones from Maadi with one-way minutes and fees; party changeover 10 min; touch-up buffer 15 min; maximum party size 6; prices (bridal 8,000 + 1,200 per guest, trial 2,000, engagement 4,500, soirée 2,500, guest 1,500, lesson from 3,000, editorial on request).
 - Pending requests do not reserve capacity. Travel is counted studio↔venue on both sides. A party's window is max(bride, guests × guest duration) with an assistant present.
 - Assistants are scheduling resources only. There is a single owner account with a demo passcode.

@@ -5,7 +5,7 @@ Every step below is exercised by the automated walkthrough (`tests/e2e/walkthrou
 ## Before the meeting (2 minutes)
 
 ```bash
-docker compose up -d                 # PostgreSQL
+docker compose up -d                 # MariaDB
 npm run demo:reset -- --yes          # fresh synthetic data anchored to today (local only)
 npm run build && npm start           # http://localhost:3000
 ```
