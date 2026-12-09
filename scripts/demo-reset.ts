@@ -8,13 +8,13 @@
  *
  * Guards: refuses when NODE_ENV=production or when DATABASE_URL does not
  * point at a local host (localhost, 127.0.0.1, ::1 or the compose service
- * "postgres"), and requires the explicit --yes flag.
+ * "mysql"), and requires the explicit --yes flag.
  */
 import "dotenv/config";
 import { createPrismaClient, DEFAULT_DATABASE_URL } from "../src/server/db";
 import { seedDemo, wipeAll } from "../src/server/demo/seed";
 
-const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]", "postgres"]);
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]", "mysql"]);
 
 async function main() {
   const url = process.env.DATABASE_URL ?? DEFAULT_DATABASE_URL;

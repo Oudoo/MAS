@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
-const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgresql://mas:mas_local_dev@localhost:5432/mas_test";
+const TEST_DB = process.env.TEST_DATABASE_URL ?? "mysql://mas:mas_local_dev@localhost:3306/mas_test";
 
 /**
  * End-to-end suite. Builds the app and serves it against the dedicated

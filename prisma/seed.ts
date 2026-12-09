@@ -22,8 +22,5 @@ async function main() {
 
 main().catch((error) => {
   console.error("Seeding failed:", error instanceof Error ? error.message : error);
-  if (String(error).includes("Booking_no_overlap_per_resource")) {
-    console.error("A booking created during a demo overlaps a fixture. Run `npm run demo:reset -- --yes` to start clean.");
-  }
   process.exit(1);
 });

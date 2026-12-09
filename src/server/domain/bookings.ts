@@ -13,7 +13,7 @@ import {
   loadBusy,
   resolveBookingInputs,
 } from "./availability";
-import { DomainError, isOverlapViolation } from "./errors";
+import { DomainError, isWriteConflict } from "./errors";
 import { checkAgreedPrice, checkIncomingPayment, summarizeBooking } from "./finance";
 import { type Conflict, type SlotOption, evaluatePlacement, generateDaySlots, placeService } from "./scheduling";
 
@@ -34,7 +34,8 @@ export function canTransition(from: BookingStatusValue, to: BookingStatusValue):
   return TRANSITIONS[from].includes(to);
 }
 
-const TX_OPTIONS = { maxWait: 10_000, timeout: 20_000 } as const;
+// READ COMMITTED: after taking a row lock, every read sees the latest committed bookings.
+const TX_OPTIONS = { maxWait: 10_000, timeout: 20_000, isolationLevel: "ReadCommitted" } as const;
 
 // ───────────── Public booking request ─────────────
 
@@ -238,13 +239,18 @@ export type SerializedSlot = ReturnType<typeof serializeSlot>;
 
 // ───────────── Slot checks (owner) ─────────────
 
+/**
+ * Serialises every change to a resource's occupied time. MySQL has no exclusion
+ * constraint, so this lock plus the overlap check that follows it, in the same
+ * transaction, is what prevents double booking.
+ */
 async function lockResource(tx: Tx, resourceId: string) {
-  await tx.$queryRaw`SELECT "id" FROM "Resource" WHERE "id" = ${resourceId} FOR UPDATE`;
+  await tx.$queryRaw`SELECT id FROM Resource WHERE id = ${resourceId} FOR UPDATE`;
   await tx.resource.update({ where: { id: resourceId }, data: { scheduleRev: { increment: 1 } } });
 }
 
 async function lockBooking(tx: Tx, bookingId: string) {
-  await tx.$queryRaw`SELECT "id" FROM "Booking" WHERE "id" = ${bookingId} FOR UPDATE`;
+  await tx.$queryRaw`SELECT id FROM Booking WHERE id = ${bookingId} FOR UPDATE`;
   const booking = await tx.booking.findUnique({ where: { id: bookingId }, include: { bridalEvent: true } });
   if (!booking) throw new DomainError("NOT_FOUND", "Booking not found.");
   return booking;
@@ -423,10 +429,8 @@ export async function confirmBooking(db: Db, input: ConfirmInput, actor: string,
       const alternatives = booking ? await alternativesForBooking(db, booking, now) : [];
       throw new DomainError(error.code, error.message, { ...error.details, alternatives });
     }
-    if (isOverlapViolation(error)) {
-      const booking = await db.booking.findUnique({ where: { id: input.bookingId } });
-      const alternatives = booking ? await alternativesForBooking(db, booking, now) : [];
-      throw new DomainError("SLOT_CONFLICT", "This time overlaps another confirmed booking.", { conflicts: [], alternatives });
+    if (isWriteConflict(error)) {
+      throw new DomainError("SLOT_CONFLICT", "The calendar changed at the same moment. Please try again.", { conflicts: [], alternatives: [] });
     }
     throw error;
   }
@@ -510,8 +514,8 @@ export async function rescheduleBooking(
         : [];
       throw new DomainError(error.code, error.message, { ...error.details, alternatives });
     }
-    if (isOverlapViolation(error)) {
-      throw new DomainError("SLOT_CONFLICT", "The new time overlaps another confirmed booking.", { conflicts: [], alternatives: [] });
+    if (isWriteConflict(error)) {
+      throw new DomainError("SLOT_CONFLICT", "The calendar changed at the same moment. Please try again.", { conflicts: [], alternatives: [] });
     }
     throw error;
   }

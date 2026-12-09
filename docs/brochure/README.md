@@ -20,10 +20,10 @@ The output and the photos are git-ignored (`docs/brochure/build/`, `docs/brochur
 
    ```bash
    createdb mas_brochure_test   # once
-   DATABASE_URL=postgresql://…/mas_brochure_test npx prisma migrate deploy
-   DATABASE_URL=postgresql://…/mas_brochure_test npm run demo:reset -- --yes
+   DATABASE_URL=mysql://…/mas_brochure_test npx prisma migrate deploy
+   DATABASE_URL=mysql://…/mas_brochure_test npm run demo:reset -- --yes
    npm run build
-   DATABASE_URL=postgresql://…/mas_brochure_test npx next start -p 3200
+   DATABASE_URL=mysql://…/mas_brochure_test npx next start -p 3200
    ```
 
 2. Capture the screenshots (written to `docs/brochure/build/shots/` with `anchors.json`, the element positions used for the numbered markers):

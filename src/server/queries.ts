@@ -108,8 +108,8 @@ export async function listBookings(filter: { status?: string; q?: string }) {
       ...(q
         ? {
             OR: [
-              { reference: { contains: q, mode: "insensitive" as const } },
-              { client: { fullName: { contains: q, mode: "insensitive" as const } } },
+              { reference: { contains: q } },
+              { client: { fullName: { contains: q } } },
               ...(digits.length >= 3 ? [{ client: { phone: { contains: digits.replace(/^0/, "") } } }] : []),
             ] satisfies Prisma.BookingWhereInput[],
           }
@@ -154,7 +154,7 @@ export async function listClients(q?: string) {
     where: query
       ? {
           OR: [
-            { fullName: { contains: query, mode: "insensitive" } },
+            { fullName: { contains: query } },
             ...(digits.length >= 3 ? [{ phone: { contains: digits.replace(/^0/, "") } }] : []),
           ],
         }
