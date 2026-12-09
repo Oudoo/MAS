@@ -11,7 +11,7 @@
     "setup": "npm run db:migrate && npm run db:seed",
     "dev": "next dev",
     "build": "next build",
-    "build:hostinger": "prisma migrate deploy && tsx prisma/seed.ts && next build",
+    "build:hostinger": "prisma migrate deploy && tsx prisma/seed.ts && next build --webpack",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
