@@ -311,7 +311,7 @@ export function BookingActions({
                     onClick={() => setRStart(o.start)}
                     className={cn(
                       "tabular min-h-10 rounded-lg border px-2.5 text-sm font-semibold",
-                      rStart === o.start ? "border-plum bg-plum text-white" : o.available ? "border-plum/25 bg-white text-ink hover:border-plum" : "border-line bg-paper-2 text-muted line-through",
+                      rStart === o.start ? "border-plum bg-plum text-paper" : o.available ? "border-plum/25 bg-field text-ink hover:border-plum" : "border-line bg-paper-2 text-muted line-through",
                     )}
                   >
                     <bdi>{formatTime(new Date(o.start), lang)}</bdi>
@@ -419,7 +419,7 @@ export function FinancePanel({
         {finance.creditMinor > 0 ? <Figure term={t.finance.credit} value={<Money minor={finance.creditMinor} lang={lang} />} tone="text-info" wide /> : null}
       </dl>
 
-      <details className="rounded-xl border border-line bg-white p-3 text-sm">
+      <details className="rounded-xl border border-line bg-field p-3 text-sm">
         <summary className="cursor-pointer font-semibold text-ink">{t.finance.quoteLines}</summary>
         <div className="mt-2 space-y-1 text-ink-2">
           <Line label={t.book.basePrice} minor={quote.servicePriceMinor} lang={lang} />
@@ -569,7 +569,7 @@ export function FinancePanel({
       <div>
         <h3 className="mb-2 text-sm font-semibold text-ink">{t.finance.ledger}</h3>
         {payments.length ? (
-          <ul className="divide-y divide-line rounded-xl border border-line bg-white text-sm" data-testid="ledger">
+          <ul className="divide-y divide-line rounded-xl border border-line bg-field text-sm" data-testid="ledger">
             {payments.map((p) => (
               <li key={p.id} className="flex items-start justify-between gap-3 px-3 py-2.5">
                 <span className="min-w-0">
@@ -584,7 +584,7 @@ export function FinancePanel({
                       </>
                     ) : null}
                   </span>
-                  {p.note ? <span className="block text-xs text-ink-2">{p.note}</span> : null}
+                  {p.note ? <span className="block text-xs text-ink-2"><bdi>{p.note}</bdi></span> : null}
                 </span>
                 <span className={cn("tabular font-semibold", p.kind === "REFUND" ? "text-danger" : "text-ok")}>
                   {p.kind === "REFUND" ? "− " : "+ "}
@@ -601,11 +601,11 @@ export function FinancePanel({
       <div>
         <h3 className="mb-2 text-sm font-semibold text-ink">{t.finance.expenses}</h3>
         {expenses.length ? (
-          <ul className="divide-y divide-line rounded-xl border border-line bg-white text-sm">
+          <ul className="divide-y divide-line rounded-xl border border-line bg-field text-sm">
             {expenses.map((x) => (
               <li key={x.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
                 <span className="min-w-0">
-                  <span className="font-medium text-ink">{x.description}</span>
+                  <span className="font-medium text-ink"><bdi>{x.description}</bdi></span>
                   <span className="block text-xs text-muted">{t.expenseCategories[x.category as keyof Dictionary["expenseCategories"]]}</span>
                 </span>
                 <span className="flex items-center gap-2">
@@ -633,7 +633,7 @@ export function FinancePanel({
 
 function Figure({ term, value, hint, tone = "text-ink", wide, testId }: { term: string; value: React.ReactNode; hint?: string; tone?: string; wide?: boolean; testId?: string }) {
   return (
-    <div className={cn("bg-white p-3", wide && "col-span-2")} data-testid={testId}>
+    <div className={cn("bg-field p-3", wide && "col-span-2")} data-testid={testId}>
       <dt className="text-xs font-semibold text-muted">{term}</dt>
       <dd className={cn("mt-0.5 text-lg font-semibold", tone)}>{value}</dd>
       {hint ? <p className="text-[0.7rem] text-muted">{hint}</p> : null}

@@ -8,7 +8,7 @@ import { seedDemo, wipeAll } from "../src/server/demo/seed";
 import { assertDisposableTestDatabase } from "../tests/test-db-guard";
 
 async function main() {
-  const url = process.env.TEST_DATABASE_URL ?? "postgresql://mas:mas_local_dev@localhost:5432/mas_test";
+  const url = process.env.TEST_DATABASE_URL ?? "mysql://mas:mas_local_dev@localhost:3306/mas_test";
   assertDisposableTestDatabase(url);
   const db = createPrismaClient(url);
   try {

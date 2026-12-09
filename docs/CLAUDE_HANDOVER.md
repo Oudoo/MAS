@@ -88,7 +88,7 @@ Browser: Chromium 1243 (Playwright 1.63.0) at 1440 × 900, 390 × 844 and 375 ×
 
 ## 8. Assumptions and deviations
 
-- **Deviation:** PostgreSQL 16 replaces SQLite, at Oudo's request during the session. A Docker compose file is included.
+- **Deviation:** PostgreSQL 16 replaced SQLite at Oudo's request; on 9 December 2026 the database moved to MySQL/MariaDB for Hostinger (see §14 and `docs/PEL_STATE.md` D22). A Docker compose file (MariaDB) is included.
 - Provisional business rules, all marked as demo: uniform hours 09:00–22:00; 24 h notice for online requests; 120-day horizon; 30-minute start grid; 25 % deposit rounded up to the pound; 14-day cancellation; balance due on the day; travel zones from Maadi with one-way minutes and fees; party changeover 10 min; touch-up buffer 15 min; maximum party size 6; prices (bridal 8,000 + 1,200 per guest, trial 2,000, engagement 4,500, soirée 2,500, guest 1,500, lesson from 3,000, editorial on request).
 - Pending requests do not reserve capacity. Travel is counted studio↔venue on both sides. A party's window is max(bride, guests × guest duration) with an assistant present.
 - Assistants are scheduling resources only. There is a single owner account with a demo passcode.
@@ -103,7 +103,7 @@ Browser: Chromium 1243 (Playwright 1.63.0) at 1440 × 900, 390 × 844 and 375 ×
 
 ## 10. Documentation
 
-`README.md` · `AGENTS.md` · `docs/PEL_STATE.md` · `docs/PRODUCT_SPEC.md` · `docs/DESIGN_SPEC.md` · `docs/DEMO_GUIDE.md` · `docs/QA_REPORT.md` · `docs/CLAUDE_HANDOVER.md` · `docs/screenshots/`
+`README.md` · `AGENTS.md` · `docs/PEL_STATE.md` · `docs/PRODUCT_SPEC.md` · `docs/DESIGN_SPEC.md` · `docs/DEMO_GUIDE.md` · `docs/QA_REPORT.md` · `docs/CLAUDE_HANDOVER.md` · `docs/screenshots/` · `docs/brochure/README.md`
 
 ## 11. Recommended next action
 
@@ -115,3 +115,18 @@ Browser: Chromium 1243 (Playwright 1.63.0) at 1440 × 900, 390 × 844 and 375 ×
 ## 12. Demo readiness
 
 **Ready for independent review.** All feature IDs are implemented (AI-01 simulated by design), all thirteen acceptance checks pass with automated evidence, and the documented setup works from a clean clone. Outstanding items are review activities and prospect confirmations; none block the demo.
+
+## 13. Follow-up after the handover (29 November 2026)
+
+- **Branches.** `main` was created from `3b3ce1b` at Oudo's request. Deleting `ccr-4febb8cd-5v0sx1` was refused by the session's Git proxy (HTTP 403); delete it on GitHub once the follow-up PR is merged.
+- **Night mode (new).** Token-based theme for the whole app: moon/sun switch in every header, device preference when no choice is stored, the `theme` cookie read on the server (no flash), contrast re-measured (`docs/DESIGN_SPEC.md` §2, decision D18).
+- **Fixes found while capturing the brochure** (QA report §7): the timing-strip "Ready by" label pushed phone layouts 16 px past the screen, and the e2e overflow check could not see it under mobile emulation (both fixed); the assistant's notes were English-only in the Arabic workspace (now follow the interface language, D19); English notes were reordered inside Arabic pages (typed text now isolated, D20).
+- **Client brochure.** `npm run brochure:capture` + `npm run brochure:build` produce a 10-page bilingual A4 PDF from the running app (Roboto/Cairo, both embedded). Portfolio photos, screenshots and the PDF stay out of git (`docs/brochure/README.md`, D21). The PDF was delivered to Oudo directly.
+- **Verification:** lint 0 · typecheck clean · Vitest 73/73 · build OK · Playwright 19/19 · `npm audit` unchanged.
+
+## 14. Live on Hostinger (9 December 2026)
+
+- Moved to MySQL/MariaDB (D22) and deployed as a Hostinger Node.js web app on the eagleeyeco.ae Business plan: https://gifted-darkred-grouse-45.hostingersite.com (free subdomain; a custom domain can be attached in hPanel).
+- Owner sign-in uses a new passcode (hint hidden); Oudo holds it. The demo data is seeded at each build and anchored to that day.
+- Details and live checks: `docs/QA_REPORT.md` §8.
+

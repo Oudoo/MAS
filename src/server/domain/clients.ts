@@ -123,7 +123,7 @@ export function searchClientsWhere(query: string) {
   const digits = q.replace(/\D/g, "");
   return {
     OR: [
-      { fullName: { contains: q, mode: "insensitive" as const } },
+      { fullName: { contains: q } },
       ...(digits.length >= 3 ? [{ phone: { contains: digits.replace(/^0/, "") } }] : []),
     ],
   };

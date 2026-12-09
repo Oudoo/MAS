@@ -252,7 +252,7 @@ export function BookingWizard({
                 <label
                   key={s.id}
                   className={cn(
-                    "relative flex cursor-pointer flex-col gap-1 rounded-xl border bg-white p-3.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-plum",
+                    "relative flex cursor-pointer flex-col gap-1 rounded-xl border bg-field p-3.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-plum",
                     serviceId === s.id ? "border-plum bg-plum-soft/60 ring-1 ring-plum" : "border-line-strong hover:border-plum/60",
                   )}
                 >
@@ -296,7 +296,7 @@ export function BookingWizard({
                       <label
                         key={loc}
                         className={cn(
-                          "flex flex-col gap-0.5 rounded-xl border bg-white p-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-plum",
+                          "flex flex-col gap-0.5 rounded-xl border bg-field p-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-plum",
                           !allowed && "cursor-not-allowed opacity-55",
                           allowed && "cursor-pointer",
                           location === loc && allowed ? "border-plum bg-plum-soft/60 ring-1 ring-plum" : "border-line-strong",
@@ -435,12 +435,12 @@ export function BookingWizard({
                       }}
                       className={cn(
                         "flex w-[4.6rem] shrink-0 snap-start flex-col items-center rounded-xl border px-1 py-2 text-center transition-colors",
-                        selected ? "border-plum bg-plum text-white" : selectable ? "border-line-strong bg-white hover:border-plum" : "border-line bg-paper-2 text-muted",
+                        selected ? "border-plum bg-plum text-paper" : selectable ? "border-line-strong bg-field hover:border-plum" : "border-line bg-paper-2 text-muted",
                       )}
                     >
                       <span className="text-[0.7rem] font-semibold">{formatDateKey(d.dateKey, lang, "weekday")}</span>
                       <span className="font-display text-2xl leading-tight tabular">{formatDayNumber(d.dateKey, lang)}</span>
-                      <span className={cn("text-[0.65rem]", selected ? "text-white/85" : "text-muted")}>
+                      <span className={cn("text-[0.65rem]", selected ? "text-paper/85" : "text-muted")}>
                         {d.status === "OPEN" ? t.book.daysOpen(d.openCount) : d.status === "FULL" ? t.book.dayFull : t.book.dayClosed}
                       </span>
                     </button>
@@ -475,16 +475,16 @@ export function BookingWizard({
                                       onClick={() => setStart(s.start)}
                                       className={cn(
                                         "flex min-h-11 flex-col items-start rounded-lg border px-3 py-1.5 text-start transition-colors",
-                                        selected ? "border-plum bg-plum text-white" : "border-plum/25 bg-white text-ink hover:border-plum",
+                                        selected ? "border-plum bg-plum text-paper" : "border-plum/25 bg-field text-ink hover:border-plum",
                                         s.recommended && !selected && "ring-2 ring-brass/70",
                                       )}
                                     >
                                       <bdi className="tabular text-sm font-semibold">{formatTime(new Date(s.start), lang)}</bdi>
-                                      <span className={cn("text-[0.7rem]", selected ? "text-white/85" : "text-muted")}>
+                                      <span className={cn("text-[0.7rem]", selected ? "text-paper/85" : "text-muted")}>
                                         {t.book.finishes(formatTime(new Date(s.end), lang))}
                                       </span>
                                       {s.recommended ? (
-                                        <span className={cn("text-[0.65rem] font-bold", selected ? "text-white" : "text-brass-ink")}>
+                                        <span className={cn("text-[0.65rem] font-bold", selected ? "text-paper" : "text-brass-ink")}>
                                           ★ {t.book.recommended}
                                         </span>
                                       ) : null}

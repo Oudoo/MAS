@@ -42,7 +42,7 @@ export default async function FinancesPage(props: PageProps<"/app/finances">) {
                 key={p}
                 href={`/app/finances?period=${p}`}
                 aria-current={period === p ? "page" : undefined}
-                className={cn("min-h-9 shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold", period === p ? "bg-plum text-white" : "text-ink-2 hover:text-plum")}
+                className={cn("min-h-9 shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold", period === p ? "bg-plum text-paper" : "text-ink-2 hover:text-plum")}
               >
                 {t.finance.periods[p]}
               </Link>

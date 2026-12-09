@@ -108,10 +108,10 @@ export default async function ClientPage(props: PageProps<"/app/clients/[id]">) 
                   <li key={look.id} className="p-4 sm:p-5" data-testid="look-card">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <h3 className="font-display text-2xl text-ink">{look.title}</h3>
+                        <h3 className="font-display text-2xl text-ink"><bdi>{look.title}</bdi></h3>
                         <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">
                           {formatDateKey(cairoDateKey(look.lookDate), lang, "long")}
-                          {look.occasion ? <span>· {look.occasion}</span> : null}
+                          {look.occasion ? <span>· <bdi>{look.occasion}</bdi></span> : null}
                           <span>· {t.looks.version(look.version)}</span>
                           {look.booking ? <Link href={`/app/bookings/${look.booking.id}`} className="font-semibold text-plum hover:underline">· <Ref value={look.booking.reference} /></Link> : null}
                         </p>
@@ -125,14 +125,14 @@ export default async function ClientPage(props: PageProps<"/app/clients/[id]">) 
                     {look.lipShade ? (
                       <p className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-lg border border-plum/25 bg-plum-soft/50 px-3 py-1.5 text-sm">
                         <span className="text-xs font-semibold text-plum">{t.looks.lipShade}</span>
-                        <span className="font-semibold text-ink" data-testid="lip-shade">{look.lipShade}</span>
+                        <span className="font-semibold text-ink" data-testid="lip-shade"><bdi>{look.lipShade}</bdi></span>
                       </p>
                     ) : null}
 
                     <dl className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-3">
-                      {look.finish ? <div><dt className="text-xs text-muted">{t.looks.finish}</dt><dd className="text-ink">{look.finish}</dd></div> : null}
-                      {look.coverage ? <div><dt className="text-xs text-muted">{t.looks.coverage}</dt><dd className="text-ink">{look.coverage}</dd></div> : null}
-                      {look.skinPrep ? <div className="sm:col-span-3"><dt className="text-xs text-muted">{t.looks.skinPrep}</dt><dd className="text-ink">{look.skinPrep}</dd></div> : null}
+                      {look.finish ? <div><dt className="text-xs text-muted">{t.looks.finish}</dt><dd className="text-ink"><bdi>{look.finish}</bdi></dd></div> : null}
+                      {look.coverage ? <div><dt className="text-xs text-muted">{t.looks.coverage}</dt><dd className="text-ink"><bdi>{look.coverage}</bdi></dd></div> : null}
+                      {look.skinPrep ? <div className="sm:col-span-3"><dt className="text-xs text-muted">{t.looks.skinPrep}</dt><dd className="text-ink"><bdi>{look.skinPrep}</bdi></dd></div> : null}
                     </dl>
 
                     {look.products.length ? (
@@ -150,10 +150,10 @@ export default async function ClientPage(props: PageProps<"/app/clients/[id]">) 
                             <tr key={p.id}>
                               <td className="py-1.5 pe-2 align-top text-xs font-semibold text-brass-ink">{t.lookAreas[p.area as keyof typeof t.lookAreas] ?? p.area}</td>
                               <td className="py-1.5 pe-2 align-top text-ink">
-                                {p.product}
-                                {p.note ? <span className="block text-xs text-muted">{p.note}</span> : null}
+                                <bdi>{p.product}</bdi>
+                                {p.note ? <span className="block text-xs text-muted"><bdi>{p.note}</bdi></span> : null}
                               </td>
-                              <td className="py-1.5 align-top font-medium text-ink">{p.shade ?? "—"}</td>
+                              <td className="py-1.5 align-top font-medium text-ink"><bdi>{p.shade ?? "—"}</bdi></td>
                             </tr>
                           ))}
                         </tbody>
@@ -165,19 +165,19 @@ export default async function ClientPage(props: PageProps<"/app/clients/[id]">) 
                         {look.trialFeedback ? (
                           <div className="rounded-lg bg-info-soft/70 p-3 text-sm">
                             <p className="text-xs font-semibold text-info">{t.looks.trialFeedback}</p>
-                            <p className="mt-0.5 text-ink" data-testid="trial-feedback">{look.trialFeedback}</p>
+                            <p className="mt-0.5 text-ink" data-testid="trial-feedback"><bdi>{look.trialFeedback}</bdi></p>
                           </div>
                         ) : null}
                         {look.adjustments ? (
                           <div className="rounded-lg bg-warn-soft/70 p-3 text-sm">
                             <p className="text-xs font-semibold text-warn">{t.looks.adjustments}</p>
-                            <p className="mt-0.5 text-ink">{look.adjustments}</p>
+                            <p className="mt-0.5 text-ink"><bdi>{look.adjustments}</bdi></p>
                           </div>
                         ) : null}
                       </div>
                     ) : null}
                     {look.privateNotes ? (
-                      <p className="mt-2 text-xs text-ink-2"><span className="font-semibold">{t.looks.privateNotes}:</span> {look.privateNotes}</p>
+                      <p className="mt-2 text-xs text-ink-2"><span className="font-semibold">{t.looks.privateNotes}:</span> <bdi>{look.privateNotes}</bdi></p>
                     ) : null}
 
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -215,7 +215,7 @@ export default async function ClientPage(props: PageProps<"/app/clients/[id]">) 
                 ))}
                 <div className="rounded-lg border border-dashed border-line-strong bg-paper-2 p-3">
                   <dt className="text-xs font-semibold text-muted">{t.client.privateNotes} · {t.client.privateHint}</dt>
-                  <dd className="mt-0.5 text-ink">{c.privateNotes || "—"}</dd>
+                  <dd className="mt-0.5 text-ink"><bdi>{c.privateNotes || "—"}</bdi></dd>
                 </div>
               </dl>
               <div className="mt-4">

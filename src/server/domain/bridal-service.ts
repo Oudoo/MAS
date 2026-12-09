@@ -3,10 +3,10 @@ import type { Db } from "@/server/db";
 import { addDaysToKey, addMinutes, cairoDateKey, cairoToUtc, minutesBetween } from "@/lib/time";
 import { getDayHours, getSettings, loadBusy } from "./availability";
 import { type PlanParticipant, analyzePlan, participantEnd, suggestFix } from "./bridal";
-import { DomainError, isOverlapViolation } from "./errors";
+import { DomainError, isWriteConflict } from "./errors";
 import { evaluatePlacement, placeService } from "./scheduling";
 
-const TX_OPTIONS = { maxWait: 10_000, timeout: 20_000 } as const;
+const TX_OPTIONS = { maxWait: 10_000, timeout: 20_000, isolationLevel: "ReadCommitted" } as const;
 
 export const planUpdateSchema = z.object({
   eventId: z.string().min(1),
@@ -81,7 +81,7 @@ export async function saveBridalPlan(db: Db, raw: unknown, actor: string, now: D
       }
 
       if (booking.status === "CONFIRMED" || booking.status === "IN_PROGRESS") {
-        await tx.$queryRaw`SELECT "id" FROM "Resource" WHERE "id" = ${booking.resourceId} FOR UPDATE`;
+        await tx.$queryRaw`SELECT id FROM Resource WHERE id = ${booking.resourceId} FOR UPDATE`;
       }
 
       for (const update of input.participants) {
@@ -156,8 +156,8 @@ export async function saveBridalPlan(db: Db, raw: unknown, actor: string, now: D
       return { bookingId: booking.id };
     }, TX_OPTIONS);
   } catch (error) {
-    if (isOverlapViolation(error)) {
-      throw new DomainError("SLOT_CONFLICT", "This schedule would overlap another confirmed booking.", { conflicts: [] });
+    if (isWriteConflict(error)) {
+      throw new DomainError("SLOT_CONFLICT", "The calendar changed at the same moment. Please try again.", { conflicts: [] });
     }
     throw error;
   }
@@ -186,7 +186,7 @@ export async function createBridalPlanFromBooking(db: Db, bookingId: string, act
     const event = await tx.bridalEvent.create({
       data: {
         bookingId,
-        title: `${booking.client.fullName} — party of ${booking.partySize}`,
+        title: booking.client.fullName,
         venue: booking.address ?? "Studio (Maadi)",
         readyBy,
         changeoverMin: settings.partyChangeoverMin,

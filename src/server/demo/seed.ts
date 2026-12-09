@@ -318,10 +318,10 @@ const LOOKS = [
 
 const PARTICIPANTS = [
   { id: "demo-pt-bride", name: "Mariam Fathy", role: "BRIDE" as const, service: "bridal", durationMin: 120, resourceId: LEAD, time: [13, 30], prepStatus: "NOT_STARTED" as const, sortOrder: 1, notes: "First look with the photographer at 4 pm." },
-  { id: "demo-pt-mother", name: "Hoda Fathy (mother of the bride)", role: "MOTHER_OF_BRIDE" as const, service: "bridesmaid", durationMin: 60, resourceId: ASSISTANT, time: [12, 0], prepStatus: "NOT_STARTED" as const, sortOrder: 2, notes: "Lighter look; wears glasses." },
-  { id: "demo-pt-laila", name: "Laila Samir (bridesmaid)", role: "BRIDESMAID" as const, service: "bridesmaid", durationMin: 45, resourceId: ASSISTANT, time: [13, 10], prepStatus: "NOT_STARTED" as const, sortOrder: 3, notes: null },
+  { id: "demo-pt-mother", name: "Hoda Fathy", role: "MOTHER_OF_BRIDE" as const, service: "bridesmaid", durationMin: 60, resourceId: ASSISTANT, time: [12, 0], prepStatus: "NOT_STARTED" as const, sortOrder: 2, notes: "Lighter look; wears glasses." },
+  { id: "demo-pt-laila", name: "Laila Samir", role: "BRIDESMAID" as const, service: "bridesmaid", durationMin: 45, resourceId: ASSISTANT, time: [13, 10], prepStatus: "NOT_STARTED" as const, sortOrder: 3, notes: null },
   // Deliberate clash: Yasmin is on Sheko while he is with the bride.
-  { id: "demo-pt-yasmin", name: "Yasmin Khaled (bridesmaid)", role: "BRIDESMAID" as const, service: "bridesmaid", durationMin: 45, resourceId: LEAD, time: [15, 0], prepStatus: "NOT_STARTED" as const, sortOrder: 4, notes: "Arrives at 2:30 pm." },
+  { id: "demo-pt-yasmin", name: "Yasmin Khaled", role: "BRIDESMAID" as const, service: "bridesmaid", durationMin: 45, resourceId: LEAD, time: [15, 0], prepStatus: "NOT_STARTED" as const, sortOrder: 4, notes: "Arrives at 2:30 pm." },
 ];
 
 export interface SeedSummary {
@@ -385,7 +385,7 @@ export async function seedDemo(
         await tx.client.upsert({ where: { id }, create: { id, ...data, isDemo: true }, update: { ...data, isDemo: true } });
       }
 
-      // ── Bookings (phase 1: park seeded bookings outside the overlap constraint)
+      // ── Bookings (phase 1: park seeded bookings as pending while their times change)
       await tx.booking.updateMany({ where: { id: { in: BOOKINGS.map((b) => b.id) } }, data: { status: "PENDING" } });
 
       for (const b of BOOKINGS) {
@@ -546,7 +546,7 @@ export async function seedDemo(
       // ── Bridal party (with a deliberate clash to resolve during the demo)
       const eventRow = {
         bookingId: "demo-bk-mariam",
-        title: "Mariam Fathy — bridal party of 4",
+        title: "Mariam Fathy",
         venue: "Nile-view hotel, Garden City (demo venue) — bridal suite",
         readyBy: at(4, 16, 0),
         changeoverMin: DEMO_SETTINGS.partyChangeoverMin,
@@ -583,12 +583,55 @@ export async function seedDemo(
     { maxWait: 20_000, timeout: 120_000 },
   );
 
+  await assertNoOverlaps(db);
   return { baseline: B, clients: CLIENTS.length, bookings: BOOKINGS.length, payments: PAYMENTS.length };
 }
 
 /** Removes every row (all demo and demo-session data). Local demo use only. */
 export async function wipeAll(db: PrismaClient): Promise<void> {
-  await db.$executeRawUnsafe(
-    `TRUNCATE TABLE "Session", "User", "CommunicationDraft", "SampleInquiry", "Participant", "BridalEvent", "Expense", "Payment", "BookingEvent", "Booking", "LookProduct", "Look", "Client", "AvailabilityBlock", "Resource", "TravelZone", "Service", "WorkingHours", "BusinessSettings" RESTART IDENTITY CASCADE`,
+  // Children before parents, so no foreign key needs to be switched off.
+  await db.$transaction(
+    async (tx) => {
+      await tx.session.deleteMany();
+      await tx.user.deleteMany();
+      await tx.communicationDraft.deleteMany();
+      await tx.sampleInquiry.deleteMany();
+      await tx.participant.deleteMany();
+      await tx.bridalEvent.deleteMany();
+      await tx.expense.deleteMany();
+      await tx.payment.updateMany({ data: { refundOfId: null } });
+      await tx.payment.deleteMany();
+      await tx.bookingEvent.deleteMany();
+      await tx.lookProduct.deleteMany();
+      await tx.look.deleteMany();
+      await tx.booking.deleteMany();
+      await tx.client.deleteMany();
+      await tx.availabilityBlock.deleteMany();
+      await tx.resource.deleteMany();
+      await tx.travelZone.deleteMany();
+      await tx.service.deleteMany();
+      await tx.workingHours.deleteMany();
+      await tx.businessSettings.deleteMany();
+    },
+    { maxWait: 20_000, timeout: 120_000 },
   );
+}
+
+/**
+ * MySQL has no exclusion constraint, so the seed checks itself: two
+ * CONFIRMED / IN_PROGRESS bookings for one resource must not overlap.
+ */
+export async function assertNoOverlaps(db: PrismaClient): Promise<void> {
+  const active = await db.booking.findMany({
+    where: { status: { in: ["CONFIRMED", "IN_PROGRESS"] } },
+    orderBy: [{ resourceId: "asc" }, { blockStartsAt: "asc" }],
+    select: { reference: true, resourceId: true, blockStartsAt: true, blockEndsAt: true },
+  });
+  for (let i = 1; i < active.length; i++) {
+    const prev = active[i - 1]!;
+    const cur = active[i]!;
+    if (prev.resourceId === cur.resourceId && cur.blockStartsAt < prev.blockEndsAt) {
+      throw new Error(`Overlapping confirmed bookings ${prev.reference} and ${cur.reference}. Run the demo reset to start from clean fixtures.`);
+    }
+  }
 }

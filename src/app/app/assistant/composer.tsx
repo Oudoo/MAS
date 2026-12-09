@@ -89,7 +89,7 @@ export function AssistantComposer({ samples }: { samples: Array<{ id: string; la
                     type="button"
                     onClick={() => setInquiry(s.text)}
                     lang={s.language}
-                    className="min-h-9 rounded-full border border-line-strong bg-white px-3 text-sm text-ink-2 hover:border-plum hover:text-plum"
+                    className="min-h-9 rounded-full border border-line-strong bg-field px-3 text-sm text-ink-2 hover:border-plum hover:text-plum"
                     title={s.text}
                   >
                     {s.label}
@@ -120,14 +120,14 @@ export function AssistantComposer({ samples }: { samples: Array<{ id: string; la
       <section aria-labelledby="draft-title" aria-live="polite" className="rounded-[var(--radius-card)] border border-plum/25 bg-card p-4 shadow-[var(--shadow-card)] sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 id="draft-title" className="font-semibold text-ink">{t.assistant.draft}</h2>
-          <span className="rounded-full bg-plum px-2.5 py-0.5 text-xs font-bold text-white" data-testid="simulated-badge">{t.assistant.simulatedBadge}</span>
+          <span className="rounded-full bg-plum px-2.5 py-0.5 text-xs font-bold text-paper" data-testid="simulated-badge">{t.assistant.simulatedBadge}</span>
         </div>
         {draft ? (
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap gap-1.5 text-xs" aria-label={t.assistant.intents}>
               <span className="font-semibold text-muted">{t.assistant.intents}:</span>
               {draft.intents.map((i) => (
-                <span key={i} className="rounded-full bg-paper-2 px-2 py-0.5 font-semibold text-ink-2">{i.toLowerCase()}</span>
+                <span key={i} className="rounded-full bg-paper-2 px-2 py-0.5 font-semibold text-ink-2">{t.assistant.intentLabels[i] ?? i.toLowerCase()}</span>
               ))}
             </div>
             <Field label={<span className="sr-only">{t.assistant.draft}</span>} htmlFor="draft" hint={t.assistant.draftHint}>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
 import { LanguageToggle } from "@/components/language-toggle";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui";
 import { getI18n } from "@/lib/i18n/server";
@@ -34,7 +35,10 @@ export default async function MorePage() {
         </ul>
       </Card>
       <div className="mt-6 flex items-center justify-between">
-        <LanguageToggle lang={lang} />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <LanguageToggle lang={lang} />
+        </div>
         <form action={signOutAction}>
           <button type="submit" className="min-h-11 rounded-full border border-line-strong px-4 text-sm font-semibold text-ink-2">
             {t.common.signOut}

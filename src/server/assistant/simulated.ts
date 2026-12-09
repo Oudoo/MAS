@@ -10,6 +10,7 @@
 
 import { formatMoney } from "@/lib/money";
 import { formatDateKey, formatDuration, formatMinuteOfDay, formatTime } from "@/lib/time";
+import { type OwnerNotes, ownerNotes } from "./notes";
 import {
   detectIntents,
   detectLanguage,
@@ -27,6 +28,7 @@ import type {
   IntentKind,
   ReplyDraft,
   ReplyLanguage,
+  ReplyOptions,
   ReplyProvider,
   SourceRef,
 } from "./types";
@@ -56,14 +58,8 @@ function priceStatement(s: GroundService, lang: ReplyLanguage): string {
   return lang === "ar" ? `سعر ${name}: ${price}.` : `${name} is ${price}.`;
 }
 
-function serviceSource(s: GroundService, ctx: GroundingContext): SourceRef {
-  const price =
-    s.priceType === "QUOTE" ? "price on request" : `${s.priceType === "FROM" ? "from " : ""}${formatMoney(s.priceMinor, "en")}`;
-  return {
-    kind: "service",
-    label: `Services › ${s.nameEn}`,
-    detail: `${price} · ${formatDuration(s.durationMin, "en")}${ctx.business.isDemo ? " · demo setting" : ""}`,
-  };
+function serviceSource(s: GroundService, ctx: GroundingContext, notes: OwnerNotes): SourceRef {
+  return { kind: "service", label: notes.serviceLabel(s), detail: notes.serviceDetail(s, ctx.business.isDemo) };
 }
 
 export class SimulatedReplyProvider implements ReplyProvider {
@@ -71,9 +67,11 @@ export class SimulatedReplyProvider implements ReplyProvider {
   readonly label = "Simulated AI (deterministic rules)";
   readonly simulated = true;
 
-  async generate(inquiry: string, language: "auto" | ReplyLanguage, ctx: GroundingContext): Promise<ReplyDraft> {
+  async generate(inquiry: string, language: "auto" | ReplyLanguage, ctx: GroundingContext, options: ReplyOptions = {}): Promise<ReplyDraft> {
     const lang: ReplyLanguage = language === "auto" ? detectLanguage(inquiry) : language;
     const ar = lang === "ar";
+    // Sources and guardrails are for Sheko, in the interface language.
+    const notes = ownerNotes(options.noteLanguage ?? "en");
     const intents = new Set<IntentKind>(detectIntents(inquiry));
     const sources: SourceRef[] = [];
     const clarifications: string[] = [];
@@ -84,7 +82,7 @@ export class SimulatedReplyProvider implements ReplyProvider {
     // ── Entities
     const category = detectServiceCategory(inquiry);
     const service = category ? ctx.services.find((s) => s.category === category) : undefined;
-    if (category && !service) guardrails.push(`No configured service for “${category.toLowerCase()}” — nothing was quoted.`);
+    if (category && !service) guardrails.push(notes.noServiceFor(category));
     if (service) entities.serviceSlug = service.slug;
 
     const date = extractDate(inquiry, ctx.todayKey);
@@ -93,15 +91,15 @@ export class SimulatedReplyProvider implements ReplyProvider {
       entities.dateText = date.matched;
       sources.push({
         kind: "interpretation",
-        label: `Date: “${date.matched}”`,
-        detail: `Read as ${formatDateKey(date.dateKey, "en", "long")}${date.note ? ` — ${date.note}` : ""}`,
+        label: notes.dateLabel(date.matched ?? ""),
+        detail: notes.dateDetail(date.dateKey, date.reading),
       });
     }
 
     const party = extractPartySize(inquiry);
     if (party.size) {
       entities.partySize = party.size;
-      if (party.note) sources.push({ kind: "interpretation", label: "Party size", detail: `${party.note} = ${party.size}` });
+      if (party.guests) sources.push({ kind: "interpretation", label: notes.partyLabel, detail: notes.partyDetail(party.guests, party.size) });
     }
 
     const zone = matchZone(inquiry, ctx.zones);
@@ -131,7 +129,6 @@ export class SimulatedReplyProvider implements ReplyProvider {
           const readyByMin = time.readyBy && time.minuteOfDay !== undefined ? time.minuteOfDay : undefined;
           const day = await ctx.availability(date.dateKey, checkService.id, partySize, readyByMin);
           const dateLabel = formatDateKey(date.dateKey, lang, "long");
-          const checkedAt = formatTime(ctx.now, "en");
           const readyLabel = readyByMin !== undefined ? formatMinuteOfDay(readyByMin, lang) : "";
           if (day.status === "OPEN") {
             // With a deadline, offer the latest starts that still finish in time (freshest makeup).
@@ -152,15 +149,22 @@ export class SimulatedReplyProvider implements ReplyProvider {
             );
             sources.push({
               kind: "availability",
-              label: `Calendar · ${formatDateKey(date.dateKey, "en")}`,
-              detail: `${day.starts.length} open starts for ${checkService.nameEn}${partySize > 1 ? ` (party of ${partySize})` : ""}${readyByMin !== undefined ? ` finishing by ${formatMinuteOfDay(readyByMin, "en")}` : ""}; public booking rules (${ctx.business.minNoticeHours}h notice); checked ${checkedAt}`,
+              label: notes.calendarLabel(date.dateKey),
+              detail: notes.calendarOpen({
+                count: day.starts.length,
+                service: checkService,
+                partySize,
+                readyByMin,
+                noticeHours: ctx.business.minNoticeHours,
+                checkedAt: ctx.now,
+              }),
             });
             if (!service) {
               clarifications.push(ar ? "نوع الخدمة (زفاف، خطوبة، سواريه…)" : "which service you'd like (bridal, engagement, soirée…)");
               sources.push({
                 kind: "guardrail",
-                label: "Service not stated",
-                detail: `Availability checked with the shortest service (${checkService.nameEn}); longer services may have fewer starts`,
+                label: notes.serviceNotStatedLabel,
+                detail: notes.serviceNotStatedDetail(checkService),
               });
             }
           } else {
@@ -194,8 +198,8 @@ export class SimulatedReplyProvider implements ReplyProvider {
             paragraphs.push(lead + follow);
             sources.push({
               kind: "availability",
-              label: `Calendar · ${formatDateKey(date.dateKey, "en")}`,
-              detail: `Day status ${day.status}; next open: ${nextDays.join(", ") || "none in the next 3 weeks"}; checked ${checkedAt}`,
+              label: notes.calendarLabel(date.dateKey),
+              detail: notes.calendarUnavailable({ status: day.status, nextDays, checkedAt: ctx.now }),
             });
           }
         }
@@ -215,7 +219,7 @@ export class SimulatedReplyProvider implements ReplyProvider {
     if (intents.has("PRICE") || (intents.has("PARTY") && service?.supportsParty)) {
       if (service && !intents.has("PARTY")) {
         paragraphs.push(priceStatement(service, lang));
-        sources.push(serviceSource(service, ctx));
+        sources.push(serviceSource(service, ctx, notes));
       } else if (!service) {
         const featured = ctx.services.filter((s) => s.priceType === "FIXED" && ["BRIDAL", "ENGAGEMENT", "SOIREE"].includes(s.category));
         if (featured.length) {
@@ -224,7 +228,7 @@ export class SimulatedReplyProvider implements ReplyProvider {
               ? `الأسعار الحالية: ${featured.map((s) => `${s.nameAr} ${formatMoney(s.priceMinor, lang)}`).join("، ")}.`
               : `Current prices: ${featured.map((s) => `${s.nameEn.toLowerCase()} ${formatMoney(s.priceMinor, lang)}`).join(", ")}.`,
           );
-          featured.forEach((s) => sources.push(serviceSource(s, ctx)));
+          featured.forEach((s) => sources.push(serviceSource(s, ctx, notes)));
           clarifications.push(ar ? "المناسبة (زفاف، خطوبة، سواريه…)" : "the occasion, so I can quote exactly");
         }
       }
@@ -242,20 +246,24 @@ export class SimulatedReplyProvider implements ReplyProvider {
             ? `لـ${size} أشخاص، ${service.nameAr} بـ${formatMoney(service.priceMinor, lang)} للفرد — الإجمالي ${formatMoney(total, lang)}${zone && !zone.requiresQuote ? ` + انتقال ${formatMoney(zone.feeMinor, lang)}` : ""}. هرتّب المواعيد مع مساعدتي.`
             : `For ${size} people, ${service.nameEn.toLowerCase()} is ${formatMoney(service.priceMinor, lang)} per person — ${formatMoney(total, lang)} in total${zone && !zone.requiresQuote ? `, plus ${formatMoney(zone.feeMinor, lang)} travel` : ""}. I'll plan the timing with my assistant.`,
         );
-        sources.push(serviceSource(service, ctx));
+        sources.push(serviceSource(service, ctx, notes));
         if (!date.dateKey) clarifications.push(ar ? "التاريخ والوقت المطلوب" : "the date and the time you need to be ready");
       } else if (!size) {
         clarifications.push(ar ? "عدد الأشخاص بما فيهم العروسة" : "how many people need makeup, including the bride");
       } else if (!bridal) {
-        guardrails.push("No party service configured — party capacity not stated.");
+        guardrails.push(notes.noPartyService);
       } else if (size > ctx.business.maxPartySize || ctx.team.assistantCount === 0) {
         paragraphs.push(
           ar
             ? `لمجموعة من ${size} أشخاص محتاج أأكد فريق إضافي قبل ما ألتزم بالموعد.`
             : `For a party of ${size} I need to confirm additional team support before I can commit.`,
         );
-        guardrails.push(`Party of ${size} exceeds the configured maximum (${ctx.business.maxPartySize}) or team — no commitment made.`);
-        sources.push({ kind: "settings", label: "Settings › Booking rules", detail: `Maximum party size ${ctx.business.maxPartySize}; assistants: ${ctx.team.assistantCount}` });
+        guardrails.push(notes.partyTooLarge(size, ctx.business.maxPartySize));
+        sources.push({
+          kind: "settings",
+          label: notes.bookingRulesLabel,
+          detail: notes.bookingRulesDetail(ctx.business.maxPartySize, ctx.team.assistantCount),
+        });
       } else {
         const guests = size - 1;
         const guestMin = bridal.guestDurationMin ?? 45;
@@ -276,11 +284,17 @@ export class SimulatedReplyProvider implements ReplyProvider {
               : `Estimated total: ${serviceName(bridal, lang).toLowerCase()} ${formatMoney(bridal.priceMinor, lang)} + ${guests} × ${formatMoney(guestPrice, lang)} = ${formatMoney(total, lang)}${zone && !zone.requiresQuote ? `, plus ${formatMoney(zone.feeMinor, lang)} travel` : ""}.`,
           );
         }
-        sources.push(serviceSource(bridal, ctx));
+        sources.push(serviceSource(bridal, ctx, notes));
         sources.push({
           kind: "settings",
-          label: "Settings › Team & party rules",
-          detail: `${ctx.team.leadName} + ${ctx.team.assistantCount} assistant(s); guests ${formatMoney(guestPrice, "en")} / ${guestMin}m each; max party ${ctx.business.maxPartySize}`,
+          label: notes.teamRulesLabel,
+          detail: notes.teamRulesDetail({
+            lead: notes.pick(ctx.team.leadName, ctx.team.leadNameAr),
+            assistants: ctx.team.assistantCount,
+            guestPriceMinor: guestPrice,
+            guestMin,
+            maxParty: ctx.business.maxPartySize,
+          }),
         });
         if (!date.dateKey && !intents.has("AVAILABILITY")) {
           clarifications.push(ar ? "تاريخ الفرح وميعاد الجاهزية" : "the wedding date and the time you need to be ready by");
@@ -297,9 +311,9 @@ export class SimulatedReplyProvider implements ReplyProvider {
             ? `${trial.nameAr} بسعر ${formatMoney(trial.priceMinor, lang)} ومدتها حوالي ${formatDuration(trial.durationMin, lang)}${trial.allowsStudio && !trial.allowsMobile ? ` في الاستوديو في ${ctx.business.areaAr}` : ""}.`
             : `A ${trial.nameEn.toLowerCase()} is ${formatMoney(trial.priceMinor, lang)} and takes about ${formatDuration(trial.durationMin, lang)}${trial.allowsStudio && !trial.allowsMobile ? ` at my studio in ${ctx.business.areaEn}` : ""}.`,
         );
-        if (!sources.some((s) => s.label === `Services › ${trial.nameEn}`)) sources.push(serviceSource(trial, ctx));
+        if (!sources.some((s) => s.label === notes.serviceLabel(trial))) sources.push(serviceSource(trial, ctx, notes));
       } else {
-        guardrails.push("No trial service configured — trial not offered in the draft.");
+        guardrails.push(notes.noTrial);
       }
     }
 
@@ -312,13 +326,21 @@ export class SimulatedReplyProvider implements ReplyProvider {
           ? `عربون ${ctx.business.depositPercent}% بيثبّت الميعاد${base && depositMinor ? `، يعني ${formatMoney(depositMinor, lang)} لـ${base.nameAr}` : ""}. ${ctx.business.balancePolicyAr}`
           : `A ${ctx.business.depositPercent}% deposit secures the date${base && depositMinor ? ` — ${formatMoney(depositMinor, lang)} for ${base.nameEn.toLowerCase()}` : ""}. ${ctx.business.balancePolicyEn}`,
       );
-      sources.push({ kind: "policy", label: "Policies › Deposit & balance", detail: `${ctx.business.depositPercent}% deposit; ${ctx.business.balancePolicyEn}` });
+      sources.push({
+        kind: "policy",
+        label: notes.depositLabel,
+        detail: notes.depositDetail(ctx.business.depositPercent, notes.pick(ctx.business.balancePolicyEn, ctx.business.balancePolicyAr)),
+      });
     }
 
     // ── Cancellation
     if (intents.has("CANCELLATION")) {
       paragraphs.push(ar ? ctx.business.cancellationPolicyAr : ctx.business.cancellationPolicyEn);
-      sources.push({ kind: "policy", label: "Policies › Cancellation", detail: ctx.business.cancellationPolicyEn });
+      sources.push({
+        kind: "policy",
+        label: notes.cancellationLabel,
+        detail: notes.pick(ctx.business.cancellationPolicyEn, ctx.business.cancellationPolicyAr),
+      });
     }
 
     // ── Location
@@ -329,7 +351,7 @@ export class SimulatedReplyProvider implements ReplyProvider {
             ? `أقدر آجي لحضرتك في ${zone.nameAr} — المشوار حوالي ${zone.travelMin} دقيقة في كل اتجاه ورسوم الانتقال ${formatMoney(zone.feeMinor, lang)}.`
             : `I can come to you in ${zone.nameEn} — travel is about ${zone.travelMin} minutes each way and adds ${formatMoney(zone.feeMinor, lang)}.`,
         );
-        sources.push({ kind: "settings", label: `Travel zones › ${zone.nameEn}`, detail: `${zone.travelMin} min each way · ${formatMoney(zone.feeMinor, "en")} (estimate)` });
+        sources.push({ kind: "settings", label: notes.zoneLabel(zone), detail: notes.zoneDetail(zone) });
       } else if (zone?.requiresQuote) {
         paragraphs.push(
           ar
@@ -337,7 +359,7 @@ export class SimulatedReplyProvider implements ReplyProvider {
             : "Outside Greater Cairo I quote travel separately, so I'll need the exact venue.",
         );
         clarifications.push(ar ? "عنوان المكان" : "the venue address");
-        sources.push({ kind: "settings", label: `Travel zones › ${zone.nameEn}`, detail: "Requires a manual quote" });
+        sources.push({ kind: "settings", label: notes.zoneLabel(zone), detail: notes.zoneQuoteDetail });
       } else {
         clarifications.push(ar ? "منطقة المكان (لحساب وقت ورسوم الانتقال)" : "the area of the venue, so I can include travel time and fee");
       }
@@ -350,7 +372,7 @@ export class SimulatedReplyProvider implements ReplyProvider {
           ? `${topic.topicAr} مش ضمن الخدمات المسجلة حالياً، هتأكد وأرد على حضرتك.`
           : `${topic.topicEn} isn't part of my listed services — let me check and get back to you.`,
       );
-      guardrails.push(`${topic.topicEn}: not in the configured catalogue — no price or availability stated.`);
+      guardrails.push(notes.unsupported(topic));
     }
 
     // ── Nothing recognised
@@ -359,7 +381,7 @@ export class SimulatedReplyProvider implements ReplyProvider {
       clarifications.push(
         ar ? "المناسبة والتاريخ وعدد الأشخاص" : "the occasion, the date and how many people need makeup",
       );
-      guardrails.push("No supported question recognised — the draft asks for details instead of answering.");
+      guardrails.push(notes.nothingRecognised);
     }
 
     if (clarifications.length) {

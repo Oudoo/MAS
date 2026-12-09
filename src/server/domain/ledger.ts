@@ -4,7 +4,7 @@ import type { Db } from "@/server/db";
 import { DomainError } from "./errors";
 import { type BookingFinance, checkIncomingPayment, checkRefund, summarizeBooking } from "./finance";
 
-const TX_OPTIONS = { maxWait: 10_000, timeout: 20_000 } as const;
+const TX_OPTIONS = { maxWait: 10_000, timeout: 20_000, isolationLevel: "ReadCommitted" } as const;
 
 export const PAYMENT_METHODS = ["CASH", "INSTAPAY", "BANK_TRANSFER", "WALLET", "CARD"] as const;
 export const EXPENSE_CATEGORIES = ["ASSISTANT", "TRAVEL", "PRODUCTS", "LASHES", "EQUIPMENT", "OTHER"] as const;
@@ -36,7 +36,7 @@ export const expenseSchema = z.object({
 type Tx = Prisma.TransactionClient;
 
 async function lockedFinance(tx: Tx, bookingId: string) {
-  await tx.$queryRaw`SELECT "id" FROM "Booking" WHERE "id" = ${bookingId} FOR UPDATE`;
+  await tx.$queryRaw`SELECT id FROM Booking WHERE id = ${bookingId} FOR UPDATE`;
   const booking = await tx.booking.findUnique({
     where: { id: bookingId },
     include: { payments: true, expenses: true },

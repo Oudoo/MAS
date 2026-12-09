@@ -31,9 +31,9 @@ export default async function TodayPage() {
         </div>
         <nav aria-label={t.nav.today} className="flex flex-wrap gap-2">
           {[
-            { href: "/app/bookings?status=PENDING", label: t.today.counts.pending, n: data.pending.length, tone: "bg-warn text-white" },
-            { href: `/app/calendar?view=day&date=${data.todayKey}`, label: t.today.counts.today, n: data.today.length, tone: "bg-plum text-white" },
-            { href: "/app/finances#balances", label: t.today.counts.attention, n: data.attention.length, tone: "bg-danger text-white" },
+            { href: "/app/bookings?status=PENDING", label: t.today.counts.pending, n: data.pending.length, tone: "bg-warn text-paper" },
+            { href: `/app/calendar?view=day&date=${data.todayKey}`, label: t.today.counts.today, n: data.today.length, tone: "bg-plum text-paper" },
+            { href: "/app/finances#balances", label: t.today.counts.attention, n: data.attention.length, tone: "bg-danger text-paper" },
           ].map((c) => (
             <Link key={c.href} href={c.href} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-card px-3.5 text-sm font-semibold text-ink hover:border-plum">
               <span className={`tabular grid min-w-6 place-items-center rounded-full px-1.5 text-xs ${c.tone}`}>{c.n}</span>
@@ -70,7 +70,7 @@ export default async function TodayPage() {
                     </span>
                   </div>
                 </div>
-                {next.address ? <p className="mt-3 rounded-lg bg-paper-2 px-3 py-2 text-sm text-ink-2">{next.address}</p> : null}
+                {next.address ? <p className="mt-3 rounded-lg bg-paper-2 px-3 py-2 text-sm text-ink-2"><bdi>{next.address}</bdi></p> : null}
                 <TimingStrip
                   className="mt-4"
                   timing={{ travelMin: next.travelMin, prepMin: next.prepMin, serviceMin: next.serviceMin, cleanupMin: next.cleanupMin }}
@@ -81,15 +81,15 @@ export default async function TodayPage() {
                 />
                 {data.nextLook ? (
                   <div className="mt-4 rounded-lg border border-plum/20 bg-plum-soft/50 p-3 text-sm">
-                    <p className="text-xs font-semibold text-plum">{t.today.look} · {data.nextLook.title}</p>
+                    <p className="text-xs font-semibold text-plum">{t.today.look} · <bdi>{data.nextLook.title}</bdi></p>
                     {data.nextLook.lipShade ? (
                       <p className="mt-1 font-medium text-ink">
                         <span className="text-xs font-semibold text-muted">{t.looks.lipShade}: </span>
-                        {data.nextLook.lipShade}
+                        <bdi>{data.nextLook.lipShade}</bdi>
                       </p>
                     ) : null}
                     <p className="mt-1 text-xs text-ink-2">
-                      {data.nextLook.products.filter((p) => p.area === "BASE").map((p) => `${p.product} — ${p.shade ?? ""}`).join(" · ")}
+                      <bdi>{data.nextLook.products.filter((p) => p.area === "BASE").map((p) => `${p.product} — ${p.shade ?? ""}`).join(" · ")}</bdi>
                     </p>
                   </div>
                 ) : null}

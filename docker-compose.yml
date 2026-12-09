@@ -1,22 +1,25 @@
-# Local PostgreSQL for the MAS demo. Credentials are local-only demo values.
+# Local MariaDB (MySQL-compatible, as on Hostinger) for the MAS demo.
+# Credentials are local-only demo values.
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: mas-postgres
+  mysql:
+    image: mariadb:10.11
+    container_name: mas-mariadb
     environment:
-      POSTGRES_USER: mas
-      POSTGRES_PASSWORD: mas_local_dev
-      POSTGRES_DB: mas_demo
+      MARIADB_USER: mas
+      MARIADB_PASSWORD: mas_local_dev
+      MARIADB_DATABASE: mas_demo
+      MARIADB_ROOT_PASSWORD: mas_local_root
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
     ports:
-      - "5432:5432"
+      - "3306:3306"
     volumes:
-      - mas-pgdata:/var/lib/postgresql/data
+      - mas-mysqldata:/var/lib/mysql
       - ./scripts/docker-init.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U mas -d mas_demo"]
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
       timeout: 3s
       retries: 10
 
 volumes:
-  mas-pgdata:
+  mas-mysqldata:

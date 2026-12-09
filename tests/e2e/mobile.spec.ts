@@ -10,10 +10,13 @@ test.describe("mobile workflows", () => {
     await snap(page, `13-public-home-${testInfo.project.name}`);
 
     await submitPublicRequest(page, {
-      serviceId: "demo-svc-soiree",
+      // 390 px: a bridal request with a ready-by time, which draws the deadline label at the
+      // end of the timing strip (it once pushed the page past the screen). 375 px: a soirée.
+      serviceId: narrow ? "demo-svc-soiree" : "demo-svc-bridal",
       date: dayKey(narrow ? 13 : 12),
       name: `Mobile Guest ${narrow ? "375" : "390"}`,
       phone: narrow ? "0111 555 0375" : "0111 555 0390",
+      ...(narrow ? {} : { readyBy: "17:00", pickRecommended: true }),
       labels: { readyBy: "Ready-by time", times: "Choose a start time", name: "Full name", phone: "Mobile number", submit: "Send booking request" },
     });
     await expectNoHorizontalScroll(page);

@@ -4,12 +4,24 @@
  * Sheko — provisional identity (to be confirmed):
  * warm paper, primary ink, deep plum, muted brass. Colour is used sparingly:
  * plum for primary actions and confirmed state, brass for the appointment-book
- * rules and highlights. Text colours meet WCAG AA on paper.
+ * rules and highlights. Text colours meet WCAG AA on paper in both day and
+ * night mode (night tokens below); form-field borders meet 3:1.
+ *
+ * Rule for components: text on a solid token fill uses `text-paper`, form
+ * fields use `bg-field` + `border-field-line`, never hard-coded white.
  */
 @theme {
   --color-paper: #faf7f2;
   --color-paper-2: #f3eee6;
   --color-card: #fffdfa;
+  --color-field: #ffffff;
+  --color-field-line: #9a8b83;
+  /* Large filled event blocks (calendar, run-of-show, timing strip). */
+  --color-event: #69384a;
+  --color-event-done: #2e6a4e;
+  --color-event-live: #2b5a70;
+  --color-event-edge: #69384a;
+  --color-on-event: #faf7f2;
   --color-ink: #241e20;
   --color-ink-2: #4a4044;
   --color-muted: #6c6064;
@@ -41,6 +53,114 @@
 
 :root {
   color-scheme: light;
+  --hatch-brass: rgb(175 132 94 / 0.28);
+  --hatch-plum: rgb(105 56 74 / 0.18);
+  --hatch-grey: rgb(108 96 100 / 0.22);
+  --rule-brass: rgb(175 132 94 / 0.45);
+}
+
+/*
+ * Night mode. Applied when the visitor chooses it (data-theme="dark", stored in
+ * the `theme` cookie) or, with no explicit choice, when the device prefers dark.
+ * The two blocks must stay identical.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #141012;
+  --color-paper-2: #1f1a1d;
+  --color-card: #1b1619;
+  --color-field: #231d20;
+  --color-field-line: #7a6e72;
+  --color-event: #5a2e40;
+  --color-event-done: #21432f;
+  --color-event-live: #1f4150;
+  --color-event-edge: #e3aec2;
+  --color-on-event: #f3ece4;
+  --color-ink: #f3ece4;
+  --color-ink-2: #d8cec6;
+  --color-muted: #ab9fa3;
+  --color-line: #2f282b;
+  --color-line-strong: #4c4246;
+  --color-plum: #e3aec2;
+  --color-plum-ink: #efc6d5;
+  --color-plum-soft: #3b2530;
+  --color-brass: #c9a27c;
+  --color-brass-ink: #dcb894;
+  --color-brass-soft: #2d251e;
+  --color-ok: #8bd1ab;
+  --color-ok-soft: #15291f;
+  --color-warn: #e9bb6b;
+  --color-warn-soft: #30251a;
+  --color-danger: #f29a92;
+  --color-danger-soft: #3a1d1c;
+  --color-info: #95c9e0;
+  --color-info-soft: #14262f;
+  --shadow-card: 0 1px 0 rgb(0 0 0 / 0.35), 0 10px 28px -16px rgb(0 0 0 / 0.7);
+  --shadow-pop: 0 22px 52px -18px rgb(0 0 0 / 0.8);
+  --hatch-brass: rgb(201 162 124 / 0.3);
+  --hatch-plum: rgb(227 174 194 / 0.2);
+  --hatch-grey: rgb(171 159 163 / 0.22);
+  --rule-brass: rgb(201 162 124 / 0.38);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-paper: #141012;
+    --color-paper-2: #1f1a1d;
+    --color-card: #1b1619;
+    --color-field: #231d20;
+    --color-field-line: #7a6e72;
+    --color-event: #5a2e40;
+    --color-event-done: #21432f;
+    --color-event-live: #1f4150;
+    --color-event-edge: #e3aec2;
+    --color-on-event: #f3ece4;
+    --color-ink: #f3ece4;
+    --color-ink-2: #d8cec6;
+    --color-muted: #ab9fa3;
+    --color-line: #2f282b;
+    --color-line-strong: #4c4246;
+    --color-plum: #e3aec2;
+    --color-plum-ink: #efc6d5;
+    --color-plum-soft: #3b2530;
+    --color-brass: #c9a27c;
+    --color-brass-ink: #dcb894;
+    --color-brass-soft: #2d251e;
+    --color-ok: #8bd1ab;
+    --color-ok-soft: #15291f;
+    --color-warn: #e9bb6b;
+    --color-warn-soft: #30251a;
+    --color-danger: #f29a92;
+    --color-danger-soft: #3a1d1c;
+    --color-info: #95c9e0;
+    --color-info-soft: #14262f;
+    --shadow-card: 0 1px 0 rgb(0 0 0 / 0.35), 0 10px 28px -16px rgb(0 0 0 / 0.7);
+    --shadow-pop: 0 22px 52px -18px rgb(0 0 0 / 0.8);
+    --hatch-brass: rgb(201 162 124 / 0.3);
+    --hatch-plum: rgb(227 174 194 / 0.2);
+    --hatch-grey: rgb(171 159 163 / 0.22);
+    --rule-brass: rgb(201 162 124 / 0.38);
+  }
+}
+
+/* The day/night switch shows the mode it will switch to. */
+.theme-icon-sun {
+  display: none;
+}
+:root[data-theme="dark"] .theme-icon-sun {
+  display: inline-block;
+}
+:root[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-icon-sun {
+    display: inline-block;
+  }
+  :root:not([data-theme="light"]) .theme-icon-moon {
+    display: none;
+  }
 }
 
 /* Arabic: dedicated families and roomier line-height. */
@@ -118,27 +238,27 @@ body {
 .book-page {
   background-color: var(--color-card);
   background-image:
-    linear-gradient(to right, transparent 0 calc(2.75rem - 1px), rgb(175 132 94 / 0.45) calc(2.75rem - 1px) 2.75rem, transparent 2.75rem),
+    linear-gradient(to right, transparent 0 calc(2.75rem - 1px), var(--rule-brass) calc(2.75rem - 1px) 2.75rem, transparent 2.75rem),
     repeating-linear-gradient(to bottom, transparent 0 2.75rem, var(--color-line) 2.75rem calc(2.75rem + 1px));
 }
 
 [dir="rtl"] .book-page {
   background-image:
-    linear-gradient(to left, transparent 0 calc(2.75rem - 1px), rgb(175 132 94 / 0.45) calc(2.75rem - 1px) 2.75rem, transparent 2.75rem),
+    linear-gradient(to left, transparent 0 calc(2.75rem - 1px), var(--rule-brass) calc(2.75rem - 1px) 2.75rem, transparent 2.75rem),
     repeating-linear-gradient(to bottom, transparent 0 2.75rem, var(--color-line) 2.75rem calc(2.75rem + 1px));
 }
 
 /* Travel / setup buffers on calendar blocks and timing strips. */
 .hatch {
-  background-image: repeating-linear-gradient(135deg, rgb(175 132 94 / 0.28) 0 6px, transparent 6px 12px);
+  background-image: repeating-linear-gradient(135deg, var(--hatch-brass) 0 6px, transparent 6px 12px);
 }
 
 .hatch-plum {
-  background-image: repeating-linear-gradient(135deg, rgb(105 56 74 / 0.18) 0 6px, transparent 6px 12px);
+  background-image: repeating-linear-gradient(135deg, var(--hatch-plum) 0 6px, transparent 6px 12px);
 }
 
 .hatch-grey {
-  background-image: repeating-linear-gradient(135deg, rgb(108 96 100 / 0.22) 0 5px, transparent 5px 10px);
+  background-image: repeating-linear-gradient(135deg, var(--hatch-grey) 0 5px, transparent 5px 10px);
 }
 
 /* Timing strip draws in segment by segment when a slot is chosen. */

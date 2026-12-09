@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LanguageToggle } from "@/components/language-toggle";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { DemoBadge, Wordmark } from "@/components/ui";
 import { getI18n } from "@/lib/i18n/server";
 import { getSession } from "@/server/auth/session";
@@ -29,7 +30,10 @@ export default async function LoginPage(props: PageProps<"/login">) {
           <Link href="/" className="text-lg">
             <Wordmark lang={lang} compact />
           </Link>
-          <LanguageToggle lang={lang} />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LanguageToggle lang={lang} />
+          </div>
         </div>
         <div className="book-page rounded-[18px] border border-line p-6 ps-16 shadow-[var(--shadow-pop)]">
           <h1 className="font-display text-4xl text-ink">{t.login.title}</h1>

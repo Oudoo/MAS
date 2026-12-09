@@ -22,8 +22,11 @@ export async function snap(page: Page, name: string, fullPage = false) {
 }
 
 export async function expectNoHorizontalScroll(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(1);
+  // Compare with the device width, not window.innerWidth: under mobile emulation
+  // the layout viewport widens to fit overflowing content, hiding the overflow.
+  const deviceWidth = page.viewportSize()!.width;
+  const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(contentWidth - deviceWidth).toBeLessThanOrEqual(1);
 }
 
 /** Fills the public booking form for a preselected service/date and submits it. */

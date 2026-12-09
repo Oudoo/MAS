@@ -151,11 +151,23 @@ describe("AT-03 conflicting confirmation", () => {
     expect(confirmed).toBe(1);
   });
 
-  it("is backed by a database exclusion constraint", async () => {
+  it("serialises a burst of simultaneous confirmations on one artist (MySQL row lock)", async () => {
+    const ids = [];
+    for (let i = 0; i < 4; i++) {
+      ids.push((await createBookingRequest(db, request({ name: `Burst ${i}`, phone: `0100555031${i}` }))).id);
+    }
+    const results = await Promise.allSettled(ids.map((id) => confirmBooking(db, { bookingId: id, agreedPriceMinor: 250_000 }, ACTOR)));
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    for (const r of results.filter((r) => r.status === "rejected") as PromiseRejectedResult[]) {
+      expect((r.reason as DomainError).code).toBe("SLOT_CONFLICT");
+    }
+    expect(await db.booking.count({ where: { id: { in: ids }, status: "CONFIRMED" } })).toBe(1);
+  });
+
+  it("keeps the database check that the occupied time contains the service", async () => {
     const created = await createBookingRequest(db, request({ dateKey: day(4), start: at(4, 9, 30).toISOString() }));
-    // Bypass the service layer: force an overlapping booking straight to CONFIRMED.
-    await db.booking.update({ where: { id: created.id }, data: { blockEndsAt: at(4, 12, 0), endsAt: at(4, 11, 30) } });
-    await expect(db.booking.update({ where: { id: created.id }, data: { status: "CONFIRMED" } })).rejects.toThrow();
+    // Bypass the service layer: a service ending after its occupied block is refused by the CHECK constraint.
+    await expect(db.booking.update({ where: { id: created.id }, data: { endsAt: at(4, 23, 0) } })).rejects.toThrow();
   });
 });
 

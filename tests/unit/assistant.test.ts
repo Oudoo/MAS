@@ -26,6 +26,15 @@ describe("inquiry parsing", () => {
     expect(extractDate("how much is it", TODAY).dateKey).toBeUndefined();
   });
 
+  it("keeps the client's own words for a date and records how it was read", () => {
+    expect(extractDate("Are you available next Thursday?", TODAY)).toMatchObject({ matched: "next thursday", reading: "NEXT_WEEKDAY" });
+    expect(extractDate("حضرتك متاح يوم الخميس الجاي؟", TODAY)).toMatchObject({ matched: "الخميس الجاي", reading: "NEXT_WEEKDAY" });
+    expect(extractDate("بكرة", TODAY).matched).toBe("بكره");
+    expect(extractDate("is 5/12 free?", TODAY)).toMatchObject({ matched: "5/12", reading: "DAY_MONTH" });
+    expect(extractPartySize("me and 3 bridesmaids")).toEqual({ size: 4, guests: 3 });
+    expect(extractPartySize("a bridal party of four")).toEqual({ size: 4 });
+  });
+
   it("extracts party sizes, services, zones and times", () => {
     expect(extractPartySize("Can you handle a bridal party of four?").size).toBe(4);
     expect(extractPartySize("me and 3 bridesmaids").size).toBe(4);
@@ -123,5 +132,32 @@ describe("simulated reply provider", () => {
     expect(d.language).toBe("ar");
     expect(d.text).toContain("أنا متاح");
     expect(d.text).toContain("حضرتك");
+  });
+
+  it("writes the notes for Sheko in the interface language, whatever the reply language", async () => {
+    // Arabic message, English interface (the default): reply in Arabic, notes in English.
+    const arabicReply = await provider.generate("حضرتك متاح يوم الخميس الجاي؟ وسعر مكياج العروسة كام؟", "auto", fakeContext(true));
+    expect(arabicReply.language).toBe("ar");
+    expect(arabicReply.sources.map((s) => s.label)).toContain("Services › Bridal makeup");
+
+    // English messages, Arabic interface: reply in English, notes in Arabic.
+    const notes = { noteLanguage: "ar" } as const;
+    const availability = await provider.generate("Are you free next Thursday for bridal makeup?", "auto", fakeContext(true), notes);
+    const price = await provider.generate("How much is bridal makeup?", "auto", fakeContext(true), notes);
+    const trial = await provider.generate("Can I book a trial?", "auto", fakeContext(true), notes);
+    const full = await provider.generate("Are you available next Thursday?", "auto", fakeContext(false), notes);
+    expect(availability.language).toBe("en");
+    expect(availability.text).toContain("I'm available");
+    expect(availability.sources.some((s) => s.label.startsWith("التقويم ·"))).toBe(true);
+    expect(availability.sources.find((s) => s.kind === "interpretation")?.detail).toContain("أكّد مع العميلة");
+    expect(price.sources.map((s) => s.label)).toContain("الخدمات › مكياج عروسة");
+    expect(trial.guardrails.join(" ")).toContain("مفيش خدمة بروفة");
+    expect(full.sources.find((s) => s.kind === "availability")?.detail).toContain("اليوم محجوز بالكامل");
+    // Nothing English is left in the notes apart from the client's own quoted words.
+    for (const d of [availability, price, trial, full]) {
+      for (const text of [...d.sources.flatMap((s) => [s.label, s.detail]), ...d.guardrails]) {
+        expect(text.replace(/«[^»]*»/g, "")).not.toMatch(/[A-Za-z]{2,}/);
+      }
+    }
   });
 });

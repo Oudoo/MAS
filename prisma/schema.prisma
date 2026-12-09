@@ -1,6 +1,7 @@
 // Makeup Artist Management System (MAS) — demo data model.
 // Money is stored as integer minor units (piastres, 1 EGP = 100).
-// Instants are stored as timestamptz (UTC); the business timezone is Africa/Cairo.
+// Instants are stored as DATETIME(3) in UTC; the business timezone is Africa/Cairo.
+// MySQL / MariaDB (Hostinger). Free text is TEXT; VARCHAR(191) is kept for ids, codes and keys.
 
 generator client {
   provider = "prisma-client"
@@ -8,7 +9,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
 }
 
 // ───────────────────────────── Settings & catalog ─────────────────────────────
@@ -17,12 +18,12 @@ model BusinessSettings {
   id                   String   @id @default("default")
   displayName          String
   displayNameAr        String
-  taglineEn            String
-  taglineAr            String
+  taglineEn            String @db.Text
+  taglineAr            String @db.Text
   studioAreaEn         String
   studioAreaAr         String
-  studioAddressEn      String
-  studioAddressAr      String
+  studioAddressEn      String @db.Text
+  studioAddressAr      String @db.Text
   timezone             String   @default("Africa/Cairo")
   currency             String   @default("EGP")
   defaultLanguage      String   @default("en")
@@ -33,16 +34,16 @@ model BusinessSettings {
   partyFinalBufferMin  Int      @default(15)
   maxPartySize         Int      @default(6)
   depositPercent       Int      @default(25)
-  depositPolicyEn      String
-  depositPolicyAr      String
-  cancellationPolicyEn String
-  cancellationPolicyAr String
-  balancePolicyEn      String
-  balancePolicyAr      String
+  depositPolicyEn      String @db.Text
+  depositPolicyAr      String @db.Text
+  cancellationPolicyEn String @db.Text
+  cancellationPolicyAr String @db.Text
+  balancePolicyEn      String @db.Text
+  balancePolicyAr      String @db.Text
   nextBookingNumber    Int      @default(1001)
   demoBaseline         String
   isDemo               Boolean  @default(true)
-  updatedAt            DateTime @updatedAt @db.Timestamptz(3)
+  updatedAt            DateTime @updatedAt @db.DateTime(3)
 }
 
 model WorkingHours {
@@ -74,8 +75,8 @@ model Service {
   category         ServiceCategory
   nameEn           String
   nameAr           String
-  descriptionEn    String
-  descriptionAr    String
+  descriptionEn    String @db.Text
+  descriptionAr    String @db.Text
   durationMin      Int
   prepMin          Int
   cleanupMin       Int
@@ -138,11 +139,11 @@ model AvailabilityBlock {
   id         String    @id @default(cuid())
   resourceId String?
   resource   Resource? @relation(fields: [resourceId], references: [id], onDelete: Cascade)
-  startsAt   DateTime  @db.Timestamptz(3)
-  endsAt     DateTime  @db.Timestamptz(3)
+  startsAt   DateTime  @db.DateTime(3)
+  endsAt     DateTime  @db.DateTime(3)
   kind       BlockKind @default(PERSONAL)
-  reason     String
-  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  reason     String @db.Text
+  createdAt  DateTime  @default(now()) @db.DateTime(3)
 
   @@index([startsAt])
 }
@@ -157,12 +158,12 @@ model Client {
   preferredLanguage String    @default("ar")
   source            String?
   skinType          String?
-  skinNotes         String?
-  preferences       String?
-  privateNotes      String?
+  skinNotes         String? @db.Text
+  preferences       String? @db.Text
+  privateNotes      String? @db.Text
   isDemo            Boolean   @default(true)
-  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt         DateTime  @updatedAt @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @db.DateTime(3)
+  updatedAt         DateTime  @updatedAt @db.DateTime(3)
   bookings          Booking[]
   looks             Look[]
 
@@ -177,19 +178,19 @@ model Look {
   booking       Booking?      @relation(fields: [bookingId], references: [id], onDelete: SetNull)
   title         String
   occasion      String?
-  lookDate      DateTime      @db.Timestamptz(3)
+  lookDate      DateTime      @db.DateTime(3)
   version       Int           @default(1)
   isTrial       Boolean       @default(false)
   approved      Boolean       @default(false)
   finish        String?
   coverage      String?
-  skinPrep      String?
-  lipShade      String?
-  trialFeedback String?
-  adjustments   String?
-  privateNotes  String?
-  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
-  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
+  skinPrep      String? @db.Text
+  lipShade      String? @db.Text
+  trialFeedback String? @db.Text
+  adjustments   String? @db.Text
+  privateNotes  String? @db.Text
+  createdAt     DateTime      @default(now()) @db.DateTime(3)
+  updatedAt     DateTime      @updatedAt @db.DateTime(3)
   products      LookProduct[]
 
   @@index([clientId, lookDate])
@@ -202,7 +203,7 @@ model LookProduct {
   area      String // BASE, CONCEALER, POWDER, CHEEKS, EYES, LASHES, BROWS, LIPS, SETTING, OTHER
   product   String
   shade     String?
-  note      String?
+  note      String? @db.Text
   sortOrder Int     @default(0)
 }
 
@@ -242,10 +243,10 @@ model Booking {
   service              Service        @relation(fields: [serviceId], references: [id])
   resourceId           String
   resource             Resource       @relation(fields: [resourceId], references: [id])
-  startsAt             DateTime       @db.Timestamptz(3) // service start
-  endsAt               DateTime       @db.Timestamptz(3) // service end
-  blockStartsAt        DateTime       @db.Timestamptz(3) // occupied from (travel + setup before)
-  blockEndsAt          DateTime       @db.Timestamptz(3) // occupied until (cleanup + travel after)
+  startsAt             DateTime       @db.DateTime(3) // service start
+  endsAt               DateTime       @db.DateTime(3) // service end
+  blockStartsAt        DateTime       @db.DateTime(3) // occupied from (travel + setup before)
+  blockEndsAt          DateTime       @db.DateTime(3) // occupied until (cleanup + travel after)
   prepMin              Int
   cleanupMin           Int
   travelMin            Int
@@ -253,11 +254,11 @@ model Booking {
   locationType         LocationType
   travelZoneId         String?
   travelZone           TravelZone?    @relation(fields: [travelZoneId], references: [id])
-  address              String?
-  readyBy              DateTime?      @db.Timestamptz(3)
+  address              String? @db.Text
+  readyBy              DateTime?      @db.DateTime(3)
   partySize            Int            @default(1)
-  notes                String?
-  internalNotes        String?
+  notes                String? @db.Text
+  internalNotes        String? @db.Text
   source               BookingSource  @default(PUBLIC_FORM)
   servicePriceMinor    Int
   guestsPriceMinor     Int            @default(0)
@@ -266,14 +267,14 @@ model Booking {
   agreedPriceMinor     Int?
   depositRequiredMinor Int
   priceNeedsQuote      Boolean        @default(false)
-  confirmedAt          DateTime?      @db.Timestamptz(3)
-  startedAt            DateTime?      @db.Timestamptz(3)
-  completedAt          DateTime?      @db.Timestamptz(3)
-  cancelledAt          DateTime?      @db.Timestamptz(3)
-  cancelReason         String?
+  confirmedAt          DateTime?      @db.DateTime(3)
+  startedAt            DateTime?      @db.DateTime(3)
+  completedAt          DateTime?      @db.DateTime(3)
+  cancelledAt          DateTime?      @db.DateTime(3)
+  cancelReason         String? @db.Text
   version              Int            @default(0)
-  createdAt            DateTime       @default(now()) @db.Timestamptz(3)
-  updatedAt            DateTime       @updatedAt @db.Timestamptz(3)
+  createdAt            DateTime       @default(now()) @db.DateTime(3)
+  updatedAt            DateTime       @updatedAt @db.DateTime(3)
   events               BookingEvent[]
   payments             Payment[]
   expenses             Expense[]
@@ -292,10 +293,10 @@ model BookingEvent {
   type       String // CREATED, CONFIRMED, RESCHEDULED, STARTED, COMPLETED, CANCELLED, PRICE_AGREED, PAYMENT, REFUND, EXPENSE, NOTE, SCHEDULE
   fromStatus String?
   toStatus   String?
-  message    String
-  dataJson   String?
+  message    String @db.Text
+  dataJson   String? @db.Text
   actor      String
-  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.DateTime(3)
 
   @@index([bookingId, createdAt])
 }
@@ -324,13 +325,13 @@ model Payment {
   amountMinor Int // always positive; REFUND entries reduce net collected
   method      PaymentMethod
   reference   String?
-  note        String?
-  receivedAt  DateTime      @db.Timestamptz(3)
+  note        String? @db.Text
+  receivedAt  DateTime      @db.DateTime(3)
   refundOfId  String?
   refundOf    Payment?      @relation("RefundLink", fields: [refundOfId], references: [id])
   refunds     Payment[]     @relation("RefundLink")
   createdBy   String
-  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @db.DateTime(3)
 
   @@index([bookingId])
   @@index([receivedAt])
@@ -351,9 +352,9 @@ model Expense {
   booking     Booking         @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   category    ExpenseCategory
   amountMinor Int
-  description String
-  incurredAt  DateTime        @db.Timestamptz(3)
-  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
+  description String @db.Text
+  incurredAt  DateTime        @db.DateTime(3)
+  createdAt   DateTime        @default(now()) @db.DateTime(3)
 
   @@index([bookingId])
 }
@@ -365,12 +366,12 @@ model BridalEvent {
   bookingId      String        @unique
   booking        Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   title          String
-  venue          String
-  readyBy        DateTime      @db.Timestamptz(3) // e.g. photographer call time
+  venue          String @db.Text
+  readyBy        DateTime      @db.DateTime(3) // e.g. photographer call time
   changeoverMin  Int           @default(10)
   finalBufferMin Int           @default(15)
-  notes          String?
-  updatedAt      DateTime      @updatedAt @db.Timestamptz(3)
+  notes          String? @db.Text
+  updatedAt      DateTime      @updatedAt @db.DateTime(3)
   participants   Participant[]
 }
 
@@ -398,9 +399,9 @@ model Participant {
   durationMin Int
   resourceId  String
   resource    Resource    @relation(fields: [resourceId], references: [id])
-  startsAt    DateTime    @db.Timestamptz(3)
+  startsAt    DateTime    @db.DateTime(3)
   prepStatus  PrepStatus  @default(NOT_STARTED)
-  notes       String?
+  notes       String? @db.Text
   sortOrder   Int         @default(0)
 }
 
@@ -409,23 +410,23 @@ model Participant {
 model SampleInquiry {
   id        String @id
   label     String
-  text      String
+  text      String @db.Text
   language  String
   sortOrder Int    @default(0)
 }
 
 model CommunicationDraft {
   id            String   @id @default(cuid())
-  inquiry       String
+  inquiry       String @db.Text
   language      String
   provider      String
-  intentsJson   String
-  sourcesJson   String
-  generatedText String
-  finalText     String
+  intentsJson   String @db.Text
+  sourcesJson   String @db.Text
+  generatedText String @db.Text
+  finalText     String @db.Text
   status        String   @default("GENERATED") // GENERATED, EDITED, COPIED
-  createdAt     DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+  createdAt     DateTime @default(now()) @db.DateTime(3)
+  updatedAt     DateTime @updatedAt @db.DateTime(3)
 }
 
 // ───────────────────────────── Access ─────────────────────────────
@@ -434,8 +435,8 @@ model User {
   id           String    @id
   name         String
   role         String // OWNER
-  passcodeHash String
-  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  passcodeHash String @db.Text
+  createdAt    DateTime  @default(now()) @db.DateTime(3)
   sessions     Session[]
 }
 
@@ -443,6 +444,6 @@ model Session {
   id        String   @id // SHA-256 of the opaque cookie token
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  expiresAt DateTime @db.Timestamptz(3)
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime @db.DateTime(3)
+  createdAt DateTime @default(now()) @db.DateTime(3)
 }

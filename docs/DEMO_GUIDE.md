@@ -5,7 +5,7 @@ Every step below is exercised by the automated walkthrough (`tests/e2e/walkthrou
 ## Before the meeting (2 minutes)
 
 ```bash
-docker compose up -d                 # PostgreSQL
+docker compose up -d                 # MariaDB
 npm run demo:reset -- --yes          # fresh synthetic data anchored to today (local only)
 npm run build && npm start           # http://localhost:3000
 ```
@@ -39,7 +39,7 @@ The seeded day ("baseline" = the reset date, Cairo time) contains: two appointme
 
 ## Scene 3 — Bridal coordination (≈1 min)
 
-1. **Bridal → Mariam Fathy — bridal party of 4**. Ready-by **4:00 pm** (photographer).
+1. **Bridal → Mariam Fathy** (party of 4). Ready-by **4:00 pm** (photographer).
 2. The **Checks** panel shows **1 conflict**: Mariam and Yasmin overlap on Sheko by 30 min. The timeline shows both lanes, the ready-by line and the touch-up buffer.
 3. Click **Apply suggestion** ("Move Yasmin Khaled to Nour (assistant) at 3:00 pm") → **No conflicts** → **Save schedule**. Reload to show it persisted.
 4. Mention that any party booking can generate a draft run-of-show (**Plan the bridal party** on the booking).
@@ -67,9 +67,11 @@ The seeded day ("baseline" = the reset date, Cairo time) contains: two appointme
 3. Edit a sentence → **Copy reply** (saved to history as *Copied · Edited*).
 4. Try **Not offered** (hair and hijab): the draft does not invent a price and shows the guardrail. Try an Arabic sample to show Sheko's voice in Arabic.
 
-## Arabic and mobile (≈30 s, optional)
+## Arabic, mobile and night mode (≈45 s, optional)
 
-Switch to **العربية** on a 390 px view: the public page, booking form and workspace mirror to RTL; amounts read `8,000 ج.م`; references and phone numbers stay left-to-right; owner buttons read **أكّد الحجز**, **سجّل دفعة**, greeting **صباح الخير يا شيكو**.
+Switch to **العربية** on a 390 px view: the public page, booking form and workspace mirror to RTL; amounts read `8,000 ج.م`; references and phone numbers stay left-to-right; English notes (venues, look details) keep their own word order; owner buttons read **أكّد الحجز**, **سجّل دفعة**, greeting **صباح الخير يا شيكو** (or **مساء الخير** later in the day). In Arabic, the assistant's *information used* list is in Arabic too, even for an English message.
+
+Tap the **moon** button in any header for night mode (the sun switches back); the choice is remembered on that device. Without a choice, the app follows the phone's own dark setting.
 
 ## Reset and recovery
 

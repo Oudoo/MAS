@@ -125,7 +125,7 @@ export function BridalPlanner({
       <section aria-labelledby="checks-title" className={cn("rounded-[var(--radius-card)] border p-4 sm:p-5", analysis.errorCount ? "border-danger/30 bg-danger-soft/50" : "border-ok/30 bg-ok-soft/60")} data-testid="bridal-checks">
         <h2 id="checks-title" className="flex flex-wrap items-center gap-2 font-semibold text-ink">
           {t.bridal.issuesTitle}
-          <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", analysis.errorCount ? "bg-danger text-white" : "bg-ok text-white")} data-testid="conflict-count">
+          <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", analysis.errorCount ? "bg-danger text-paper" : "bg-ok text-paper")} data-testid="conflict-count">
             {analysis.errorCount ? t.bridal.conflicts(analysis.errorCount) : t.bridal.noConflicts}
           </span>
           {analysis.warningCount ? <span className="rounded-full bg-warn-soft px-2 py-0.5 text-xs font-bold text-warn">{t.bridal.warnings(analysis.warningCount)}</span> : null}
@@ -142,7 +142,7 @@ export function BridalPlanner({
           <p className="mt-2 text-sm text-ok">{t.bridal.allClear}</p>
         )}
         {suggestion && !locked ? (
-          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-white/80 p-3 text-sm">
+          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-field/80 p-3 text-sm">
             <span>
               <span className="font-semibold text-ink">{t.bridal.suggestion}: </span>
               {t.bridal.suggestionText(byId.get(suggestion.participantId)?.name ?? "", resName(suggestion.resourceId), formatTime(suggestion.start, lang))}
@@ -209,9 +209,9 @@ export function BridalPlanner({
                       key={p.id}
                       className={cn(
                         "absolute top-2 bottom-2 overflow-hidden rounded-md px-2 py-1 text-xs transition-all",
-                        r.colorToken === "brass" ? "bg-brass-soft text-ink" : "bg-plum text-white",
-                        state === "error" && "ring-2 ring-danger ring-offset-1",
-                        state === "warning" && "ring-2 ring-warn ring-offset-1",
+                        r.colorToken === "brass" ? "bg-brass-soft text-ink" : "bg-event text-on-event ring-1 ring-event-edge/40 ring-inset",
+                        state === "error" && "ring-2 ring-danger ring-offset-1 ring-offset-card",
+                        state === "warning" && "ring-2 ring-warn ring-offset-1 ring-offset-card",
                       )}
                       style={{ insetInlineStart: `${pos(p.start)}%`, width: `${(p.durationMin / span) * 100}%` }}
                       title={`${p.name} · ${formatTime(p.start, lang)}–${formatTime(end, lang)}`}
@@ -227,7 +227,7 @@ export function BridalPlanner({
           {/* touch-up buffer + deadline */}
           <div aria-hidden className="hatch pointer-events-none absolute top-6 bottom-0 bg-brass-soft/40" style={{ insetInlineStart: `${pos(addMinutes(deadline, -finalBufferMin))}%`, width: `${(finalBufferMin / span) * 100}%` }} />
           <div className="pointer-events-none absolute top-6 bottom-0 w-0.5 bg-ink" style={{ insetInlineStart: `${pos(deadline)}%` }}>
-            <span className="absolute -top-6 -translate-x-1/2 rounded bg-ink px-1.5 py-0.5 text-[0.68rem] font-bold whitespace-nowrap text-white rtl:translate-x-1/2">
+            <span className="absolute -top-6 -translate-x-1/2 rounded bg-ink px-1.5 py-0.5 text-[0.68rem] font-bold whitespace-nowrap text-paper rtl:translate-x-1/2">
               {t.bridal.deadline} {formatTime(deadline, lang)}
             </span>
           </div>
@@ -259,7 +259,7 @@ export function BridalPlanner({
                   <p className="text-xs text-muted">
                     {t.roles[meta.role]} · {meta.serviceName} · <bdi className="tabular">{formatTime(p.start, lang)}–{formatTime(end, lang)}</bdi>
                   </p>
-                  {meta.notes ? <p className="text-xs text-ink-2">{meta.notes}</p> : null}
+                  {meta.notes ? <p className="text-xs text-ink-2"><bdi>{meta.notes}</bdi></p> : null}
                 </div>
                 <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
                   {t.bridal.artist}

@@ -8,6 +8,6 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: process.env.DATABASE_URL ?? "postgresql://mas:mas_local_dev@localhost:5432/mas_demo",
+    url: process.env.DATABASE_URL ?? "mysql://mas:mas_local_dev@localhost:3306/mas_demo",
   },
 });
